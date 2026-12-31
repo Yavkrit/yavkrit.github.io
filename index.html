@@ -15,8 +15,8 @@
 <meta name="theme-color" content="#05060d">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/aboreto.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/yavkrit-seated.webp" as="image">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="preload" href="img/seated.webp" as="image">
+<link rel="stylesheet" href="style.css?v=9">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Yavkrit Vashishtha","url":"https://yavkrit.github.io/","jobTitle":"Embedded software engineer and doctoral researcher","affiliation":{"@type":"Organization","name":"AcSIR, CSIR-Central Scientific Instruments Organisation"},"sameAs":["https://github.com/Yavkrit","https://www.linkedin.com/in/yavkrit-vashishtha-50819b286"]}</script>
 </head>
 <body>
@@ -24,11 +24,14 @@
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="scene" aria-hidden="true">
   <div class="ground"></div>
-  <img class="seated" src="img/yavkrit-seated.webp" width="1100" height="1257" alt="">
+  <img class="seated" src="img/seated.webp" width="1152" height="1283" alt="">
   <img class="tuft" src="img/tuft.webp" width="1100" height="200" alt="">
 </div>
 <div class="shade" aria-hidden="true"></div>
 <p class="alt" id="alt" aria-hidden="true"></p>
+<p class="tag" id="tagCity" aria-hidden="true"><span>Chandigarh, India</span></p>
+<p class="tag" id="tagSector" aria-hidden="true"><span>Sector 30-C, home of CSIR-CSIO</span></p>
+<p class="tag up" id="tagLab" aria-hidden="true"><span>CSIR-CSIO, Chandigarh</span></p>
 
 <header class="bar">
   <a class="mark" href="#top">Yavkrit</a>
@@ -38,8 +41,6 @@
 </header>
 
 <div class="deck" role="group" aria-label="Background controls">
-  <label class="mass" hidden>Size <input id="mass" type="range" min="0" max="1" step="0.01" value="0.4"></label>
-  <button id="drop" type="button" aria-pressed="false"><span>Add a black hole</span></button>
   <button id="play" type="button" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg><span>Auto-scroll</span></button>
 </div>
 
@@ -95,30 +96,51 @@
   </div>
 </section>
 
-<section class="shot short" data-shot="fall"></section>
 <section class="shot" data-shot="throat"></section>
 <section class="shot short" data-shot="out"></section>
-<section class="shot short" data-shot="far"></section>
+<section class="shot faces" data-shot="far"><canvas id="stars" role="img" aria-label="Portrait of Yavkrit made of thousands of stars that move away from the cursor"></canvas></section>
 
 <section id="research" class="right" data-shot="star">
   <div class="col">
     <h2>Research</h2>
-    <p class="lead">Dry skin on the sole can crack and ulcerate. Today’s meters check one small spot at a time, by touch. I am working on a map of the whole foot, without contact.</p>
-    <p>Terahertz waves are non-ionising and strongly absorbed by water, so they respond to how hydrated skin is. A compact terahertz camera records the foot in overlapping views. My software combines them into one image and maps relative hydration.</p>
-    <p class="note">Thesis: AI-Assisted Computational Terahertz Imaging for Plantar Skin Hydration Mapping. Supervisor: Dr. Naveen Sharma.</p>
+    <p class="lead">Dry skin on the sole is common, and today’s meters check one small spot at a time, by touch. I am working on a map of the whole foot, without contact.</p>
+    <p>Terahertz waves are non-ionising and strongly absorbed by water, so they respond to how hydrated skin is. A compact terahertz camera sweeps under the foot in overlapping views. My software combines them into one image and maps relative hydration.</p>
+    <p class="note">Doctoral work at CSIR-CSIO, Chandigarh. Thesis: AI-Assisted Computational Terahertz Imaging for Plantar Skin Hydration Mapping. Supervisor: Dr. Naveen Sharma.</p>
   </div>
 </section>
 
-<section class="left narrow" data-shot="disc">
-  <div class="col">
-    <h3>What I have built so far</h3>
+<section class="left" data-shot="disc">
+  <div class="col wide">
+    <h3>Work completed so far</h3>
     <dl class="facts">
+      <div><dt>Literature</dt><dd>Systematic review to the PRISMA 2020 guideline: 8,717 database records searched, 261 studies included</dd></div>
       <div><dt>Data</dt><dd>A standard scanning protocol and a repository of 55 volunteers, with automatic checks on scan quality</dd></div>
-      <div><dt>Imaging</dt><dd>Reconstruction of the whole foot from overlapping camera frames</dd></div>
-      <div><dt>Software</dt><dd>A research application for the lab with user accounts, an audit trail, versioned sessions and PDF reports</dd></div>
+      <div><dt>Imaging</dt><dd>One image of the whole foot from thousands of overlapping camera frames, tested on simulated and open data where the right answer is known</dd></div>
+      <div><dt>Mapping</dt><dd>Relative skin hydration across the foot, point by point</dd></div>
+      <div><dt>Software</dt><dd>A desktop application for the laboratory that runs every step, with user accounts, an audit trail and PDF reports</dd></div>
       <div><dt>Milestone</dt><dd>Comprehensive examination cleared, December 2026</dd></div>
+      <div><dt>Next</dt><dd>Comparison with a standard skin moisture meter, and volunteers from older age groups</dd></div>
     </dl>
-    <p class="note">This work is unpublished and in a patent process, so data and code are not shown. For research use only.</p>
+    <p class="note">Unpublished work, in a patent process. Data, software and method belong to CSIR-CSIO and are described here in general terms only.</p>
+  </div>
+</section>
+
+<section id="scanner" class="right" data-shot="disc2">
+  <div class="col wide">
+    <h3>See how a scan becomes a map</h3>
+    <form class="bench lab" onsubmit="return false">
+      <fieldset class="pick"><legend>Show</legend>
+        <label><input type="radio" name="view" value="camera"><span>Camera view</span></label><label><input type="radio" name="view" value="tiles"><span>Joined patches</span></label><label><input type="radio" name="view" value="whole" checked><span>Whole foot</span></label><label><input type="radio" name="view" value="map"><span>Hydration map</span></label>
+      </fieldset>
+      <canvas id="scan" width="300" height="210" role="img" aria-label="Simulated terahertz image of the soles of two feet"></canvas>
+      <p id="scanSay" aria-live="polite"></p>
+      <div class="pair">
+        <label for="pass">Camera passes <output id="passv"></output><input id="pass" type="range" min="1" max="15" step="1" value="15"></label>
+        <label for="wet">Skin moisture <output id="wetv"></output><input id="wet" type="range" min="-1" max="1" step="0.02" value="-0.7"></label>
+      </div>
+      <div class="foot"><fieldset class="pick"><legend>Change it at the</legend><label><input type="radio" name="zone" value="heel" checked><span>Heel</span></label><label><input type="radio" name="zone" value="ball"><span>Ball of the foot</span></label></fieldset><button id="rescan" type="button">Scan again</button></div>
+    </form>
+    <p class="note">A simulation with drawn feet, made for this page. It contains no volunteer data and none of the laboratory’s method.</p>
   </div>
 </section>
 
@@ -138,8 +160,8 @@
 
 <section class="right" data-shot="pulsar2">
   <div class="col wide">
-    <h3>Try it</h3>
-    <p>Change the room light. The self-calibrating receiver keeps reading the message. One with a fixed threshold loses it as the room gets brighter.</p>
+    <h3>Try the LIME receiver</h3>
+    <p>Room light is the main problem for a light link. Make the room brighter: LIME adjusts itself and keeps reading the message, while an ordinary receiver with a fixed threshold loses it.</p>
     <form class="bench" onsubmit="return false">
       <div class="row">
         <label for="msg">Message</label><input id="msg" type="text" maxlength="8" value="HELLO" autocomplete="off" spellcheck="false">
@@ -151,7 +173,7 @@
         <p class="f"><span>Fixed threshold, set in the dark</span><output id="outF"></output></p>
       </div>
     </form>
-    <figure class="small"><img src="img/lime.webp" width="1100" height="825" loading="lazy" alt="The two LIME units on a lab bench: Arduino boards, keypads, displays and hand-built audio circuits"><figcaption>Both units on the bench. The chart above is a simulation that uses the noise measured on this hardware.</figcaption></figure>
+    <figure class="small"><img src="img/lime.webp" width="1100" height="825" loading="lazy" decoding="async" alt="The two LIME units on a lab bench: Arduino boards, keypads, displays and hand-built audio circuits"><figcaption>Both units on the bench. The chart above is a simulation that uses the noise measured on this hardware.</figcaption></figure>
   </div>
 </section>
 
@@ -169,7 +191,26 @@
   </div>
 </section>
 
-<section class="shot short" data-shot="return"></section>
+<section id="websites" class="right" data-shot="galaxy2">
+  <div class="col wide">
+    <h2>Websites and apps</h2>
+    <p class="lead">Designed, built and put online by me, from the first sketch to the live site.</p>
+    <ul class="sites">
+      <li><a href="https://snigdhakosh.shop"><img src="img/sites/snigdha.webp" width="960" height="600" loading="lazy" decoding="async" alt=""><b>Snigdha Kosh</b></a><span>Online saree shop with orders, an owner’s dashboard and an Android app</span></li>
+      <li><a href="https://ardour2026.website"><img src="img/sites/ardour.webp" width="960" height="600" loading="lazy" decoding="async" alt=""><b>Ardour 2026</b></a><span>Annual festival of AcSIR and CSIR-CSIO, with schedule and registration</span></li>
+      <li><a href="https://vdshivling.in"><img src="img/sites/vhatkar.webp" width="960" height="600" loading="lazy" decoding="async" alt=""><b>Dr. Dattatraya Vhatkar</b></a><span>Research profile of a Chief Scientist at CSIR-CSIO. <a href="https://github.com/Yavkrit/Portfolio_VD">Code</a></span></li>
+      <li><a href="https://rksharma.website"><img src="img/sites/sharma.webp" width="960" height="600" loading="lazy" decoding="async" alt=""><b>R. K. Sharma</b></a><span>Profile and writings of a school principal</span></li>
+    </ul>
+    <dl class="facts">
+      <div><dt>Software</dt><dd>Imaging application for the laboratory at CSIR-CSIO, in Python and Qt</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="shot verse" data-shot="return">
+  <blockquote lang="hi-Latn"><p>Jo haqeeqat mein tha, vo khwabon mein kahan tha,<br>aur jo zindagi sikha rahi hai, vo kitabon mein kahan tha.</p></blockquote>
+  <p class="gloss">What was real was never in the dreams, and what life teaches was never in the books.</p>
+</section>
 
 <section id="skills" class="left" data-shot="home">
   <div class="col wide">
@@ -179,6 +220,7 @@
       <div><dt>Embedded</dt><dd>STM32, Arduino, Raspberry Pi, RTOS, Embedded Linux, board support packages, Yocto, ARM cross-compilation</dd></div>
       <div><dt>Interfaces</dt><dd>GPIO, SPI, I²C, UART, ADC, ONVIF, SUNAPI, REST, TCP/IP</dd></div>
       <div><dt>AI and imaging</dt><dd>PyTorch, TensorFlow, scikit-learn, OpenCV, MATLAB, signal processing, image reconstruction</dd></div>
+      <div><dt>Web and apps</dt><dd>JavaScript, React, Vite, HTML and CSS, WebGL, serverless functions, Android, Python and Qt desktop applications</dd></div>
       <div><dt>Testing and tools</dt><dd>Google Test, Google Mock, GDB, CMake, Git, Postman</dd></div>
     </dl>
   </div>
@@ -194,10 +236,10 @@
     </ol>
     <h3>Certifications</h3>
     <ul class="certs">
-      <li><a href="docs/certificates/ds_ai_cert.pdf"><img src="img/certificates/ds_ai_cert.webp" loading="lazy" alt=""><b>Data Science and AI, Advanced Certification</b></a><span>IITM Pravartak and Intellipaat, 2023</span></li>
-      <li><a href="docs/certificates/cpp_unit_testing.pdf"><img src="img/certificates/cpp_unit_testing.webp" loading="lazy" alt=""><b>C++ Unit Testing: Google Test and Google Mock</b></a><span>Udemy, 2023</span></li>
-      <li><a href="docs/certificates/cpp_adv_course.pdf"><img src="img/certificates/cpp_adv_course.webp" loading="lazy" alt=""><b>Advanced C Programming</b></a><span>Udemy, 2024</span></li>
-      <li><a href="docs/certificates/ai_managers.pdf"><img src="img/certificates/ai_managers.webp" loading="lazy" alt=""><b>AI for Managers</b></a><span>Microsoft and LinkedIn Learning, 2025</span></li>
+      <li><a href="docs/certificates/ds_ai_cert.pdf"><img src="img/certificates/ds_ai_cert.webp" loading="lazy" decoding="async" alt=""><b>Data Science and AI, Advanced Certification</b></a><span>IITM Pravartak and Intellipaat, 2023</span></li>
+      <li><a href="docs/certificates/cpp_unit_testing.pdf"><img src="img/certificates/cpp_unit_testing.webp" loading="lazy" decoding="async" alt=""><b>C++ Unit Testing: Google Test and Google Mock</b></a><span>Udemy, 2023</span></li>
+      <li><a href="docs/certificates/cpp_adv_course.pdf"><img src="img/certificates/cpp_adv_course.webp" loading="lazy" decoding="async" alt=""><b>Advanced C Programming</b></a><span>Udemy, 2024</span></li>
+      <li><a href="docs/certificates/ai_managers.pdf"><img src="img/certificates/ai_managers.webp" loading="lazy" decoding="async" alt=""><b>AI for Managers</b></a><span>Microsoft and LinkedIn Learning, 2025</span></li>
     </ul>
   </div>
 </section>
@@ -207,24 +249,30 @@
     <div><h2>CV</h2>
     <p class="lead">One page, December 2026.</p>
     <p class="acts"><a class="btn main" href="docs/Yavkrit_Vashishtha_CV.pdf" target="_blank" rel="noopener">Open PDF</a> <a class="btn" href="docs/Yavkrit_Vashishtha_CV.pdf" download>Download</a></p></div>
-    <a class="paper" href="docs/Yavkrit_Vashishtha_CV.pdf" target="_blank" rel="noopener"><img src="img/cv.webp" width="1405" height="1988" loading="lazy" alt="Preview of Yavkrit Vashishtha’s one-page CV. The PDF has the full text."></a>
+    <a class="paper" href="docs/Yavkrit_Vashishtha_CV.pdf" target="_blank" rel="noopener"><img src="img/cv.webp" width="1405" height="1988" loading="lazy" decoding="async" alt="Preview of Yavkrit Vashishtha’s one-page CV. The PDF has the full text."></a>
   </div>
 </section>
 
-<section class="shot" data-shot="land"></section>
+<section class="shot" data-shot="dive"></section>
+<section class="shot long" data-shot="land"></section>
 <section class="shot" data-shot="touch"></section>
 
 <section id="contact" class="left end" data-shot="dusk">
   <div class="col">
     <h2>Contact</h2>
-    <p class="lead">I am interested in embedded software, medical devices and imaging. I would be glad to talk.</p>
+    <p class="lead">I am interested in embedded software, medical devices and imaging. Write to me here and it reaches my inbox.</p>
+    <form id="write" novalidate>
+      <div class="two"><label>Name<input type="text" name="name" autocomplete="name" required></label><label>Email<input type="email" name="email" autocomplete="email" required></label></div>
+      <label>Message<textarea name="message" rows="2" maxlength="5000" required></textarea></label>
+      <input class="trap" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="send"><button class="btn main" type="submit">Send message</button> <span id="said" role="status"></span></p>
+    </form>
     <p class="mail"><a class="go" href="mailto:yvashishtha04@gmail.com">yvashishtha04@gmail.com</a> <button id="copy" type="button">Copy</button></p>
     <p class="links"><a href="https://www.linkedin.com/in/yavkrit-vashishtha-50819b286">LinkedIn</a> <a href="https://github.com/Yavkrit">GitHub</a> <a href="docs/Yavkrit_Vashishtha_CV.pdf">CV (PDF)</a></p>
-    <p class="note">Chandigarh, India</p>
-    <p class="credit">Background drawn live in your browser. Earth maps: NASA and <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, CC BY 4.0.</p>
+    <p class="credit">Background drawn live in your browser. Earth: NASA. Chandigarh: <a href="https://s2maps.eu">Sentinel-2 cloudless by EOX</a> (contains modified Copernicus Sentinel data 2016) and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Milky Way: <a href="https://www.eso.org/public/images/eso0932a/">ESO/S. Brunier</a>. Galaxy and nebula: <a href="https://esahubble.org/images/heic0602a/">NASA, ESA and Hubble</a>. Planets, Sun and clouds: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>. CC BY 4.0.</p>
   </div>
 </section>
 </main>
-<script type="module" src="js/main.js?v=8"></script>
+<script type="module" src="js/main.js?v=9"></script>
 </body>
 </html>
