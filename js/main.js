@@ -1,7 +1,7 @@
-import { createUniverse } from './universe.js?v=9';
-import { lifiBench } from './lime.js?v=9';
-import { starPortrait } from './portrait.js?v=9';
-import { scanDemo } from './scan.js?v=9';
+import { createUniverse } from './universe.js?v=10';
+import { lifiBench } from './lime.js?v=10';
+import { starPortrait } from './portrait.js?v=10';
+import { scanDemo } from './scan.js?v=10';
 
 const $ = s => document.querySelector(s), root = document.documentElement;
 root.classList.add('js');

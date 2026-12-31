@@ -102,7 +102,7 @@ void main(){
 // Everything on the far side: a star and a small world, a planet-forming disc, a pulsar, a galaxy, and home.
 export const WORLD = COMMON + `
 uniform vec3 P;uniform vec4 W;uniform vec2 W2;uniform vec3 SUN;uniform float SPIN;
-uniform sampler2D DAY,NGT,LGT,IND,INN,SUNT,MART,SATT,RNG,GALT,CRB;uniform float LODK,LODD,INK,CLD;
+uniform sampler2D DAY,NGT,LGT,IND,INN,SUNT,MART,CLF,GALT,CRB;uniform float LODK,LODD,INK,CLD,CLW;
 // The frame of the city: its surface point is the origin, y up. Measuring from there keeps every metre exact.
 uniform vec3 PL;uniform mat3 LF;
 const vec3 S0=vec3(0,0,60),D0=vec3(70,-6,95),K0=vec3(-60,8,140),G0=vec3(30,-14,260),E0=vec3(0,0,400);
@@ -119,7 +119,6 @@ vec3 dustNear(vec3 ro,vec3 rd){vec3 s=vec3(0);
   s+=mix(vec3(.55,.85,.95),vec3(1.,.70,.60),h31(c+3.3))*exp(-b*b/(w*w))*(.10+.30*k)*min(1.,z)*exp(-z*.10)/(1.+w*260.);}
  return s;}
 vec2 ball(vec3 n){return vec2(atan(n.x,n.z)/6.2831853+.5,.5-asin(clamp(n.y,-1.,1.))/3.1415927);}
-vec4 rings(float r,float lod){float k=(r-9.9)/8.7;return k<0.||k>1.?vec4(0.):textureLod(RNG,vec2(k,.5),lod);}
 void main(){
  vec3 d=ray(),c=sky(d,1.),add=dustNear(P,d);float hide=1.;
  // ---- star, 5 units across
@@ -142,18 +141,12 @@ void main(){
    vec3 g=n;g.xz=rot(.6-T*.01)*g.xz;vec3 m=textureLod(MART,ball(g),max(log2(z.x*PX*2048./(6.2831853*1.15)),0.)).rgb;m*=m;
    c=mix(c,m*li*1.5+vec3(.002),W.x);add*=.12;}
  }
- // ---- Saturn
+ // ---- the Cosmic Cliffs in Carina, photographed by the Webb telescope
  if(W.y>.001){
-  const float RS=8.;vec3 n=normalize(vec3(.28,.86,-.42)),e1=normalize(cross(n,vec3(0,0,1))),e2=cross(n,e1),sl=normalize(vec3(-.82,.36,-.46));
-  vec2 h=hit(P,d,D0,RS);float dn=dot(d,n),tr=dot(D0-P,n)/dn;
-  if(h.x>0.){vec3 q=(P+d*h.x-D0)/RS,g=vec3(dot(q,e1),dot(q,n),dot(q,e2));float mu=max(dot(q,-d),0.),li=smoothstep(-.06,1.,dot(q,sl));g.xz=rot(T*.02)*g.xz;
-   vec3 k=textureLod(SATT,ball(g),max(log2(h.x*PX/max(mu,.12)*2048./(6.2831853*RS)),0.)).rgb;k*=k;
-   vec3 p=q*RS;float ts=-dot(p,n)/dot(sl,n);if(ts>0.)li*=1.-.80*rings(length(p+sl*ts),2.).a;      // the rings throw a shadow on the clouds
-   k*=vec3(1.05,.98,.86)*li*(.45+.62*pow(mu,.45))*1.75;c=mix(c,k,W.y);hide=1.-W.y;add*=1.-W.y;}
-  if(tr>0.&&(h.x<0.||tr<h.x)){vec3 q=P+d*tr-D0;float r=length(q);
-   vec4 k=rings(r,clamp(log2(tr*PX/max(abs(dn),.08)*2048./8.7),0.,7.));
-   if(k.a>.003){float b=dot(q,sl),sh=dot(q,q)-b*b;float lit=b>0.?1.:smoothstep(RS*RS*.94,RS*RS*1.05,sh);      // and the planet throws one on the rings
-    vec3 col=k.rgb*k.rgb*vec3(1.12,1.02,.90)*(1.9*lit+.015)*(.93+.10*vn(vec3(r*42.,1.,2.)));c=mix(c,col,min(k.a*1.05,1.)*W.y);add*=1.-k.a*W.y;}}
+  const vec3 f=vec3(.397,-.570,.719);vec3 e1=normalize(cross(f,vec3(0,1,0))),e2=cross(e1,f);float t=dot(D0-P,f)/dot(d,f);
+  if(t>0.){vec3 q=P+d*t-D0;vec2 p=vec2(dot(q,e1)/50.,dot(q,e2)/25.);vec2 a=abs(p);
+   if(max(a.x,a.y)<1.){vec3 k=textureLod(CLF,vec2(.5+p.x*.5,.5-p.y*.5),max(log2(t*PX*CLW/100.),0.)).rgb;k*=k;
+    float m=smoothstep(1.,.55,a.x)*smoothstep(1.,.62,a.y)*W.y;c=mix(c,k*1.05,m);add*=1.-m;}}
  }
  // ---- pulsar
  if(W.z>.001){

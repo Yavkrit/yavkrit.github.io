@@ -1,4 +1,4 @@
-import { VERT, HOLE, WORLD, LAUNCH } from './shaders.js?v=9';
+import { VERT, HOLE, WORLD, LAUNCH } from './shaders.js?v=10';
 
 const V = {
   sub: (a, b) => a.map((x, i) => x - b[i]), add: (a, b, k = 1) => a.map((x, i) => x + b[i] * k),
@@ -177,7 +177,7 @@ export function createUniverse(canvas, { still = false } = {}) {
     { const F = FR[s.spin ?? spinAt(s)], q = V.sub(s.p, EARTH); gl.uniform3f(world.u.PL, dot(q, F.e), dot(q, F.n) - 10, dot(q, F.so)); gl.uniformMatrix3fv(world.u.LF, false, F.lf); }
     gl.uniform1f(world.u.MIST, mistNow);
     gl.uniform1i(world.u.DAY, 2); gl.uniform1i(world.u.NGT, 3); gl.uniform1i(world.u.LGT, 4);
-    [['SUNT', 14], ['MART', 15], ['SATT', 16], ['RNG', 17], ['GALT', 18], ['CRB', 19]].forEach(([n, i]) => gl.uniform1i(world.u[n], i)); gl.uniform1i(world.u.IND, 7); gl.uniform1i(world.u.INN, 8); gl.uniform1f(world.u.INK, indiaAt ? Math.min(1, (performance.now() - indiaAt) / 700) : 0); gl.uniform1f(world.u.CLD, s.cld ?? 1);
+    [['SUNT', 14], ['MART', 15], ['CLF', 16], ['GALT', 18], ['CRB', 19]].forEach(([n, i]) => gl.uniform1i(world.u[n], i)); gl.uniform1f(world.u.CLW, small ? 2048 : 4096); gl.uniform1i(world.u.IND, 7); gl.uniform1i(world.u.INN, 8); gl.uniform1f(world.u.INK, indiaAt ? Math.min(1, (performance.now() - indiaAt) / 700) : 0); gl.uniform1f(world.u.CLD, s.cld ?? 1);
     gl.uniform1f(world.u.LODD, dayW / 62.83); gl.uniform1f(world.u.LODK, lightsW / 62.83); seen = { p: s.p, cam: camera(V.norm(V.sub(s.at, s.p)), s.off, ptr), ...(s.w[4] > .6 && { spin: s.spin ?? spinAt(s) }) }; if (s.sun) gl.uniform3fv(world.u.SUN, s.sun); tri();
   };
 
@@ -335,7 +335,7 @@ export function createUniverse(canvas, { still = false } = {}) {
   };
   signs();
   picture(2, 'earth-day', 2048, 1024); picture(10, 'trees', 2048, 1024); picture(0, 'milkyway-2k', 2048, 1024); picture(4, 'earth-night-clouds', 2048, 1024, true);
-  const deep = () => { picture(14, 'sun-2k', 2048, 1024); picture(15, 'mars', 2048, 1024); picture(16, 'saturn', 2048, 1024); picture(17, 'ring', 2048, 16); picture(18, 'galaxy', 2048, 2048); picture(19, 'crab', 2048, 2048); };
+  const deep = () => { picture(14, 'sun-2k', 2048, 1024); picture(15, 'mars', 2048, 1024); small ? picture(16, 'cliffs-2k', 2048, 1024) : picture(16, 'cliffs', 4096, 2048); picture(18, 'galaxy', 2048, 2048); picture(19, 'crab', 2048, 2048); };
   if (small) { picture(7, 'india-day-2k', 2048, 2048); picture(3, 'clouds-2k', 2048, 1024, true); picture(8, 'india-night-2k', 2048, 2048, true); deep(); cityMaps(); }
   else { deep(); picture(7, 'india-day', 4096, 4096); picture(8, 'india-night', 4096, 4096, true); picture(3, 'clouds-4k', 4096, 2048, true); cityMaps(); picture(0, 'milkyway', 6144, 3072); picture(14, 'sun', 4096, 2048); picture(2, 'earth-day-8k', 8192, 4096); picture(4, 'earth-lights-8k', 8192, 4096, true); }
   return api;
