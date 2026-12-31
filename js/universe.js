@@ -1,4 +1,4 @@
-import { VERT, SKY, HOLE, WORLD, LAUNCH } from './shaders.js?v=7';
+import { VERT, SKY, HOLE, WORLD, LAUNCH } from './shaders.js?v=8';
 
 const V = {
   sub: (a, b) => a.map((x, i) => x - b[i]), add: (a, b, k = 1) => a.map((x, i) => x + b[i] * k),

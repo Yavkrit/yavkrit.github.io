@@ -1,5 +1,5 @@
-import { createUniverse } from './universe.js?v=7';
-import { lifiBench } from './lime.js?v=7';
+import { createUniverse } from './universe.js?v=8';
+import { lifiBench } from './lime.js?v=8';
 
 const $ = s => document.querySelector(s), root = document.documentElement;
 root.classList.add('js');
