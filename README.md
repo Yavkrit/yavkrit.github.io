@@ -22,3 +22,5 @@ python -m http.server     # then open http://localhost:8000
 ```
 
 Fonts: Aboreto, Hanken Grotesk and Martian Mono, all under the SIL Open Font License. Earth maps: [Solar System Scope](https://www.solarsystemscope.com/textures/), CC BY 4.0, resized and recompressed, and NASA by way of three.js. Code: MIT. Photos of me are not covered by that licence.
+
+When publishing a change, raise the `?v=` number in `index.html`, `js/main.js` and `js/universe.js` together, so that nobody gets a new page with old scripts.
