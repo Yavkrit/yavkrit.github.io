@@ -1,4 +1,4 @@
-import { VERT, SKY, HOLE, WORLD } from './shaders.js';
+import { VERT, SKY, HOLE, WORLD, LAUNCH } from './shaders.js';
 
 const V = {
   sub: (a, b) => a.map((x, i) => x - b[i]), add: (a, b, k = 1) => a.map((x, i) => x + b[i] * k),
@@ -12,7 +12,13 @@ const ease = t => t * t * (3 - 2 * t);
 // `off` slides the subject on screen so it never sits under the text.
 const w = (star, disc, pulsar, galaxy, home = 0, pin = 0) => [star, disc, pulsar, galaxy, home, pin];
 export const SHOTS = {
-  hero:   { l: 7.4, off: [.40, -.20] },
+  dawn:   { s: 0, off: [0, 0] },                 // s: 0 on the pad, 1 in space; phi: the Sun's place in its day
+  ignite: { s: .20, off: [0, 0] },
+  climb:  { s: .46, off: [0, 0] },
+  clouds: { s: .66, off: [0, 0] },
+  space:  { s: 1, off: [0, 0] },
+  speck:  { l: 34, off: [0, 0] },
+  hero:   { l: 9, off: [0, 0] },
   about:  { l: 3.9, off: [-.52, -.02] },
   fall:   { l: 1.5, off: [0, 0] },
   throat: { l: .05, off: [0, 0] },
@@ -28,8 +34,13 @@ export const SHOTS = {
   galaxy2:{ p: [22, 6, 226], at: [30, -14, 262], w: w(0, 0, 0, 1), off: [-.16, .10] },
   return: { p: [10, 9, 330], at: [0, 0, 400], w: w(0, 0, 0, 0, 1, 0), off: [0, 0] },
   home:   { p: [4, 5.5, 378.5], at: [0, 0, 400], w: w(0, 0, 0, 0, 1, 1), off: [-.42, .06] },
+  home2:  { p: [-5, 7, 380], at: [0, 0, 400], w: w(0, 0, 0, 0, 1, 0), off: [.44, .04] },
+  home3:  { p: [2.5, 8.5, 389], at: [0, 1, 400], w: w(0, 0, 0, 0, 1, 0), off: [0, .46] },
+  land:   { s: .80, phi: 2.72, off: [0, 0] },
+  touch:  { s: .30, phi: 2.86, off: [0, 0] },
+  dusk:   { s: 0, phi: 3.03, off: [0, 0] },
 };
-for (const s of Object.values(SHOTS)) s.hole = 'l' in s;
+for (const s of Object.values(SHOTS)) s.kind = 's' in s ? 'launch' : 'l' in s ? 'hole' : 'world';
 
 export function createUniverse(canvas, { still = false } = {}) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
@@ -52,8 +63,8 @@ export function createUniverse(canvas, { still = false } = {}) {
     for (let i = 0; i < n; i++) { const { name } = gl.getActiveUniform(o.p, i); o.u[name] = gl.getUniformLocation(o.p, name); }
     return o;
   };
-  const sky = program(SKY), hole = program(HOLE), world = program(WORLD);
-  [sky, hole, world].forEach(ready);
+  const sky = program(SKY), hole = program(HOLE), world = program(WORLD), launch = program(LAUNCH);
+  [sky, hole, world, launch].forEach(ready);
 
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -62,40 +73,57 @@ export function createUniverse(canvas, { still = false } = {}) {
   const tri = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
 
   // Paint both skies once into cube maps; the per-frame work is then only the bending of light.
-  const small = Math.min(innerWidth, innerHeight) < 600, N = small ? 512 : 1024;
+  const small = Math.min(innerWidth, innerHeight) < 600;
   const FACES = [[0,0,-1, 0,-1,0, 1,0,0], [0,0,1, 0,-1,0, -1,0,0], [1,0,0, 0,0,1, 0,1,0],
                  [1,0,0, 0,0,-1, 0,-1,0], [1,0,0, 0,-1,0, 0,0,1], [-1,0,0, 0,-1,0, 0,0,-1]];
   const fb = gl.createFramebuffer();
-  const skies = [0, 1].map(side => {
+  const cubes = (N, unit) => [0, 1].map(side => {
     const t = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0 + side); gl.bindTexture(gl.TEXTURE_CUBE_MAP, t);
+    gl.activeTexture(gl.TEXTURE0 + unit + side); gl.bindTexture(gl.TEXTURE_CUBE_MAP, t);
     gl.texStorage2D(gl.TEXTURE_CUBE_MAP, 1, gl.RGBA8, N, N);
     for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_CUBE_MAP, k, gl.LINEAR);
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_CUBE_MAP, k, gl.CLAMP_TO_EDGE);
     return t;
   });
-  gl.useProgram(sky.p); gl.viewport(0, 0, N, N); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-  skies.forEach((t, side) => FACES.forEach((f, i) => {
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, t, 0);
-    gl.uniformMatrix3fv(sky.u.F, false, f); gl.uniform1f(sky.u.u, side); tri(); gl.flush();
-  }));
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const paint = (t, side, face, N, tile, tiles) => {
+    gl.useProgram(sky.p); gl.disable(gl.BLEND); gl.viewport(0, 0, N, N); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    const k = N / tiles; gl.enable(gl.SCISSOR_TEST); gl.scissor(tile % tiles * k, Math.floor(tile / tiles) * k, k, k);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + face, t, 0);
+    gl.uniformMatrix3fv(sky.u.F, false, FACES[face]); gl.uniform1f(sky.u.u, side); tri();
+    gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  };
+  const N0 = small ? 512 : 768, first = cubes(N0, 0);
+  let skyUnit = 0;
+  first.forEach((t, side) => FACES.forEach((_, f) => paint(t, side, f, N0, 0, 1)));
+  let refine = null;
+  if (!small) { const N1 = 2048, fine = cubes(N1, 5); let i = 0; refine = () => {
+    const tiles = 8, n = tiles * tiles, side = i / (6 * n) | 0, f = (i / n | 0) % 6;
+    paint(fine[side], side, f, N1, i % n, tiles);
+    if (++i === 12 * n) { skyUnit = 5; refine = null; first.forEach(t => gl.deleteTexture(t)); }
+  }; }
 
-  const picture = (unit, src) => {
-    const t = gl.createTexture();
+  const kept = {}, picture = (unit, src, grey) => {
+    const t = kept[unit] ??= gl.createTexture();
     gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array(3));
-    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+    if (!t.used) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array(3));
+    t.used = true;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     const im = new Image();
     im.onload = () => {
       gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); api.dirty = true;
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, grey ? gl.R8 : gl.RGB, grey ? gl.RED : gl.RGB, gl.UNSIGNED_BYTE, im);
+      gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      if (unit === 4) lightsW = im.width;
     };
     im.src = src;
   };
 
-  let scale = Math.min(devicePixelRatio || 1, small ? 1 : 1.25) * .85, W = 0, H = 0;
+  let lightsW = 2048;
+  // Native resolution, up to 4K, if the graphics card can keep up. Measured once, in calibrate().
+  const top = () => Math.min(Math.max(devicePixelRatio || 1, 1), small ? 1.5 : 9, Math.sqrt(8.3e6 / (innerWidth * innerHeight)));
+  let scale = Math.min(top(), 1), W = 0, H = 0;
   const size = () => {
     W = canvas.width = Math.max(2, Math.round(innerWidth * scale));
     H = canvas.height = Math.max(2, Math.round(innerHeight * scale));
@@ -118,7 +146,7 @@ export function createUniverse(canvas, { still = false } = {}) {
     if (alpha < 1) { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, alpha); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); } else gl.disable(gl.BLEND);
     gl.uniform2f(o.u.R, W, H); gl.uniform1f(o.u.T, T); gl.uniform1f(o.u.FL, FL); gl.uniform1f(o.u.PX, 2 / H / FL);
     gl.uniform1f(o.u.EXPO, expo); gl.uniformMatrix3fv(o.u.C, false, cam);
-    gl.uniform1i(o.u.SA, 0); gl.uniform1i(o.u.SB, 1);
+    gl.uniform3fv(o.u.BH, api.hole); gl.uniform1i(o.u.SA, skyUnit); gl.uniform1i(o.u.SB, skyUnit + 1);
   };
   const drawHole = (T, l, off, ptr, expo, alpha = 1) => {
     draw(hole, T, camera([0, 0, -1], off, ptr), expo, alpha);
@@ -128,21 +156,65 @@ export function createUniverse(canvas, { still = false } = {}) {
     draw(world, T, camera(V.norm(V.sub(s.at, s.p)), s.off, ptr), expo, alpha);
     gl.uniform3fv(world.u.P, s.p); gl.uniform4fv(world.u.W, s.w.slice(0, 4)); gl.uniform2fv(world.u.W2, s.w.slice(4));
     gl.uniform3fv(world.u.SUN, sun); gl.uniform1f(world.u.SPIN, -1.72 + T * .0012);
-    gl.uniform1i(world.u.DAY, 2); gl.uniform1i(world.u.NGT, 3); tri();
+    gl.uniform1i(world.u.DAY, 2); gl.uniform1i(world.u.NGT, 3); gl.uniform1i(world.u.LGT, 4);
+    gl.uniform1f(world.u.LODK, lightsW / 62.83); if (s.sun) gl.uniform3fv(world.u.SUN, s.sun); tri();
+  };
+
+  // ---- the ascent
+  const step = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const rocketY = s => s < .15 ? 0 : 42 * (Math.exp((s - .15) * 11.2) - 1);
+  const look = (from, to) => V.norm(V.sub(to, from));
+  const ascent = s => {
+    const y = rocketY(s), ride = step(.27, .48, s), away = step(.86, 1, s);
+    const ground = [34, 3.2, -172], beside = [96 - 30 * away, y + 34 + 26 * step(.5, .8, s) - 90 * away, -118 - 420 * away];
+    const p = mix(ground, beside, ride); p[1] = Math.max(3.2, p[1]);
+    const watch = [-14, 24 + y * step(.17, .24, s), 0];
+    const at = mix(mix(watch, [6, y + 26, 0], step(.2, .40, s)), [20, y + 6, 40], step(.5, .8, s));
+    let f = look(p, at);
+    f = V.norm(mix(f, V.norm([.10, .52, .85]), away));
+    return { p, f, y, alt: Math.max(0, y) / 1000 };
+  };
+  const mat = (f, off = [0, 0], ptr = [0, 0]) => camera(f, off, ptr);
+  const mul = (A, B) => { const o = []; for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) o.push(A[r] * B[c * 3] + A[3 + r] * B[c * 3 + 1] + A[6 + r] * B[c * 3 + 2]); return o; };
+  const turn = a => { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, -s, c, 0, 0, 0, 1]; };
+  const tr = m => [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]];
+  const DAWN = .105, sunAt = phi => V.norm([-.76 * Math.cos(phi), Math.sin(phi) * .95, .62]);
+  const drawLaunch = (T, s, ptr, expo, alpha = 1, phi = DAWN) => {
+    const a = ascent(s), portrait = innerWidth < innerHeight, end = ascent(1);
+    const C = camera(a.f, [portrait ? -2.1 * (1 - step(.3, .6, s)) : .10 * (1 - step(.3, .6, s)) - .42 * step(.28, .44, s) * (1 - step(.5, .7, s)), portrait ? -.02 : -.02], [ptr[0] * .5, ptr[1] * .5]);
+    draw(launch, T, C, expo, alpha);
+    // Turn the sky so that the last frame of the climb and the first of the wormhole show the same stars.
+    gl.uniformMatrix3fv(launch.u.M, false, mul(turn(phi > 3 ? (phi - 3) * .55 : 0), mul(mat([0, 0, -1]), tr(mat(end.f, [0, -.02])))));
+    const local = [a.p[0], a.p[1], a.p[2]];
+    gl.uniform3fv(launch.u.P, local); gl.uniform1f(launch.u.RY, a.y);
+    gl.uniform1f(launch.u.S, s); gl.uniform1f(launch.u.IGN, step(.10, .15, s) * (.94 + .06 * Math.sin(T * 47)));
+    gl.uniform3fv(launch.u.SUNL, sunAt(phi)); gl.uniform1i(launch.u.DAY, 2); tri();
   };
 
   const api = {
-    throat: 1, dirty: true, get scale() { return scale; },
+    throat: 1, hole: [0, 0, 0], extra: 0, sunAt, get scale() { return scale; },
     // a, b: shot names; t: 0..1 between them
     render(T, a, b, t, ptr = [0, 0], expo = 1) {
       gl.viewport(0, 0, W, H);
       if (still) T = 8;
+      if (refine) { refine(); gl.viewport(0, 0, W, H); }
       const A = SHOTS[a], B = SHOTS[b], k = ease(t);
-      if (A.hole && B.hole) return drawHole(T, mix(A.l, B.l, k), mix(A.off, B.off, k), ptr, expo);
-      if (A.hole !== B.hole) {                       // both show the same far sky, so the cut is invisible
-        const [H1, W1] = A.hole ? [A, B] : [B, A], q = A.hole ? t : 1 - t;
-        if (q < .75) drawHole(T, H1.l * (1 + q), H1.off, ptr, expo);
-        if (q > .25) drawWorld(T, W1, ptr, expo, Math.min(1, (q - .25) * 2));
+      if (A.kind === 'launch') {
+        if (B.kind === 'launch') return drawLaunch(T, mix(A.s, B.s, t), ptr, expo, 1, mix(A.phi ?? DAWN, B.phi ?? DAWN, t) + (b === 'dusk' ? api.extra : 0));
+        drawHole(T, B.l, B.off, ptr, expo);
+        if (t < .7) drawLaunch(T, 1, ptr, expo, 1 - ease(t / .7));
+        return;
+      }
+      if (A.kind === 'hole' && B.kind === 'hole') return drawHole(T, A.l > 0 && B.l > 0 ? A.l * Math.pow(B.l / A.l, k) : mix(A.l, B.l, k), mix(A.off, B.off, k), ptr, expo);
+      if (B.kind === 'launch') {                     // dive at the night side, come out above the evening
+        const dir = V.norm(V.sub(A.p, [0, 0, 400])), near = 11.05;
+        if (t < .72) drawWorld(T, { ...A, p: mix(A.p, V.add([0, 0, 400], dir, near), 1 - Math.pow(1 - Math.min(1, t / .72), 2)) }, ptr, expo);
+        if (t > .34) drawLaunch(T, B.s + (1 - t) * .12, ptr, expo, ease(Math.min(1, (t - .34) / .38)), B.phi);
+        return;
+      }
+      if (A.kind !== B.kind) {                       // both show the same far sky, so the cut is invisible
+        if (t < .75) drawHole(T, A.l * (1 + t), A.off, ptr, expo);
+        if (t > .25) drawWorld(T, B, ptr, expo, Math.min(1, (t - .25) * 2));
         return;
       }
       const same = A.w.every((x, i) => x === B.w[i] || i === 5);
@@ -157,13 +229,38 @@ export function createUniverse(canvas, { still = false } = {}) {
       }
       drawWorld(T, s, ptr, expo);
     },
-    // Trade sharpness for smoothness, both ways.
-    tune(ms) {
-      const old = scale;
-      if (ms > 27) scale = Math.max(.38, scale * .84); else if (ms < 17.5 && scale < Math.min(devicePixelRatio || 1, 1.5)) scale *= 1.06;
-      if (scale !== old) size();
+    // Height of the rocket in kilometres, for the read-out.
+    altitude: (a, b, t) => SHOTS[a].kind === 'launch' ? ascent(SHOTS[b].kind === 'launch' ? mix(SHOTS[a].s, SHOTS[b].s, t) : 1).alt : null,
+    // The opening: fall from orbit towards Chandigarh. k runs 0..1.
+    opening(T, k) {
+      gl.viewport(0, 0, W, H);
+      const spin = -1.72 + T * .0012, rad = Math.PI / 180, la = 30.7 * rad, lo = 76.8 * rad;
+      const g = [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)];
+      const back = (v, i, j, a) => { const c = Math.cos(a), s = Math.sin(a), o = [...v]; o[i] = c * v[i] - s * v[j]; o[j] = s * v[i] + c * v[j]; return o; };
+      const n = back(back(g, 0, 2, spin), 1, 2, -.42), e = 1 - Math.pow(1 - k, 2.2);
+      const start = V.norm([n[0] + .55, n[1] - .25, n[2] - .5]), dir = V.norm(mix(start, n, ease(Math.min(1, k * 1.5))));
+      const far = 10 + 30 * Math.pow(.055, e), side = V.norm(V.cross(n, [0, 1, 0]));
+      drawWorld(T, { p: V.add([0, 0, 400], dir, far), at: V.add([0, 0, 400], n, 9.6 * ease(Math.min(1, k * 1.8))), off: [0, 0], w: [0, 0, 0, 0, 1, Math.max(0, 1 - k * 1.7)],
+        sun: V.norm(V.add(V.add([0, 0, 0], n, .42), side, -.9)) }, [0, 0], 1);
     },
+    // Time the heaviest scenes and pick the sharpest size that still leaves room for 60 frames a second.
+    calibrate() {
+      const px = new Uint8Array(4), sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      const hold = refine; refine = null; let worst = 0;
+      scale = top(); size();
+      for (const [a, b, t] of [['far', 'far', 0], ['galaxy2', 'galaxy2', 0], ['ignite', 'climb', .2]]) {
+        let best = 1e3; api.render(1, a, b, t); sync();
+        for (let k = 0; k < 2; k++) { const s = performance.now(); api.render(1 + k, a, b, t); api.render(2 + k, a, b, t); sync(); best = Math.min(best, (performance.now() - s) / 2); }
+        worst = Math.max(worst, best);
+      }
+      refine = hold;
+      if (!still && worst > 16) scale = Math.max(.6, scale * Math.sqrt(15 / worst));
+      size(); return { worst, scale };
+    },
+    // Only ever steps down, and only when frames are really late, so the picture never pumps.
+    tune(ms) { if (ms > 25 && scale > .45) { scale *= .85; size(); } },
   };
-  picture(2, 'img/earth-day.webp'); picture(3, 'img/earth-night-clouds.webp');
+  picture(2, small ? 'img/earth-day.webp' : 'img/earth-day-4k.webp'); picture(3, 'img/earth-night-clouds.webp'); picture(4, 'img/earth-night-clouds.webp', true);
+  if (!small) addEventListener('load', () => setTimeout(() => picture(4, 'img/earth-lights-8k.webp', true), 6000));
   return api;
 }

@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yavkrit.github.io/">
 <meta property="og:title" content="Yavkrit Vashishtha">
-<meta property="og:description" content="Fall through a wormhole, computed live in your browser, and find the work on the other side.">
+<meta property="og:description" content="Ride a rocket from a field in India, through a wormhole, and home again. Computed live in your browser.">
 <meta property="og:image" content="https://yavkrit.github.io/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#05060d">
@@ -22,47 +22,68 @@
 <body>
 <a class="skip" href="#about">Skip to the text</a>
 <canvas id="sky" aria-hidden="true"></canvas>
+<div class="scene" aria-hidden="true">
+  <div class="ground"></div>
+  <img class="seated" src="img/yavkrit-seated.webp" width="1100" height="1257" alt="">
+  <img class="tuft" src="img/tuft.webp" width="1100" height="200" alt="">
+</div>
 <div class="shade" aria-hidden="true"></div>
+<p class="alt" id="alt" aria-hidden="true"></p>
 
 <header class="bar">
   <a class="mark" href="#top">Yavkrit</a>
   <nav aria-label="Sections">
-    <a href="#red-line">11.5 THz</a><a href="#research">Research</a><a href="#lime">LIME</a><a href="#code">Code</a><a href="#journey">Journey</a><a href="#home">Contact</a>
+    <a href="#research">Research</a><a href="#lime">LIME</a><a href="#code">Projects</a><a href="#journey">Experience</a><a href="#certificates">Certificates</a><a href="#home">Contact</a>
   </nav>
 </header>
 
 <div class="deck" role="group" aria-label="Film controls">
+  <label class="mass" hidden>Mass <input id="mass" type="range" min="0" max="1" step="0.01" value="0.4"></label>
+  <button id="drop" type="button" aria-pressed="false"><span>Add a black hole</span></button>
   <button id="play" type="button" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg><span>Play the film</span></button>
   <button id="sound" type="button" aria-pressed="false"><span>Sound off</span></button>
 </div>
 
 <main>
-<section id="top" class="hero" data-shot="hero">
-  <div class="scene" aria-hidden="true">
-    <div class="ground"></div>
-    <img class="seated" src="img/yavkrit-seated.webp" width="1100" height="1257" alt="">
-  </div>
+<section id="top" class="hero" data-shot="dawn">
   <div class="title">
     <h1><span>Yavkrit</span> <span>Vashishtha</span></h1>
     <p>I build instruments that see in light our eyes miss.</p>
   </div>
 </section>
 
-<section id="about" class="left" data-shot="about">
-  <div class="col">
-    <h2>Hello</h2>
-    <p class="lead">I am a doctoral researcher at AcSIR, working at CSIR-CSIO in Chandigarh. I use terahertz light and AI to map how much water skin holds, without touching it.</p>
-    <p>Before the lab I wrote firmware for professional security cameras at eInfochips. So I tend to build the whole chain: the sensor, the board, the code, the model that reads the signal.</p>
-    <p>I also think about the universe more than is strictly useful. That is why there is a wormhole on this page.</p>
-    <div class="dial">
-      <label for="throat">Width of the wormhole’s throat</label>
-      <input id="throat" type="range" min="0.35" max="2.2" step="0.01" value="1">
-      <p class="note">This is an Ellis wormhole, not a video. Your graphics card is tracing how light bends through it, for every pixel, right now. The sky inside the circle belongs to the other side.</p>
+<section class="shot" data-shot="ignite"></section>
+
+<section id="about" class="left" data-shot="climb">
+  <div class="col hello">
+    <img src="img/gaze.webp" width="1000" height="1502" alt="Yavkrit looking up, lit blue from one side and orange from the other">
+    <div>
+      <h2>Hello</h2>
+      <p class="lead">I am a doctoral researcher at AcSIR, working at CSIR-CSIO in Chandigarh. I use terahertz light and AI to map how much water skin holds, without touching it.</p>
+      <p>Before the lab I wrote firmware for professional security cameras at eInfochips. So I tend to build the whole chain: the sensor, the board, the code, the model that reads the signal.</p>
+      <p class="links"><a href="https://yavkrit.in/Yavkrit_Vashishtha_Resume.pdf">Résumé (PDF)</a> <a href="#home">Contact</a></p>
     </div>
   </div>
 </section>
 
-<section class="shot" data-shot="fall"><p>Keep going.</p></section>
+<section class="shot" data-shot="clouds"></section>
+<section class="shot" data-shot="space"><p>Past the last of the air.</p></section>
+<section class="shot short" data-shot="speck"></section>
+
+<section id="wormhole" class="left" data-shot="about">
+  <div class="col">
+    <h2>A short cut</h2>
+    <p class="lead">I think about the universe more than is strictly useful. That is why there is a wormhole on this page.</p>
+    <p>It is an Ellis wormhole, a real solution of Einstein’s equations. Your graphics card is tracing how light bends through it, for every pixel, right now. The sky inside the circle belongs to the other side.</p>
+    <p>You can bend light too. Click any empty piece of sky, on any part of this page, and a black hole will sit there. Drag to move it.</p>
+    <div class="dial">
+      <label for="throat">Width of the wormhole’s throat</label>
+      <input id="throat" type="range" min="0.35" max="2.2" step="0.01" value="1">
+    </div>
+  </div>
+</section>
+
+<section class="shot" data-shot="fall"></section>
 <section class="shot" data-shot="throat"></section>
 <section class="shot short" data-shot="out"></section>
 <section class="shot" data-shot="far"><p>A different sky.</p></section>
@@ -129,14 +150,14 @@
         <p class="f"><span>Line fixed in a dark room</span><output id="outF"></output></p>
       </div>
     </form>
-    <p class="note">Simulated with the noise I measured on the real bench. <a href="https://github.com/Yavkrit/lime-lifi">Firmware and simulator</a></p>
+    <p class="note">Simulated with the noise I measured on the real bench. <a href="https://github.com/Yavkrit/lime-lifi">Firmware and simulator</a>, <a href="https://yavkrit.in/documents/LIME_Paper.docx">full report</a></p>
     <figure class="small"><img src="img/lime.webp" width="1100" height="825" loading="lazy" alt="The two LIME nodes on a lab bench: Arduino boards, keypads, displays and hand-built audio circuits"><figcaption>Both nodes on the bench at CSIR-CSIO</figcaption></figure>
   </div>
 </section>
 
 <section id="code" class="left" data-shot="galaxy">
   <div class="col wide">
-    <h2>Code you can run</h2>
+    <h2>Projects you can run</h2>
     <p class="lead">Each of these is tested, and each one reports what it got wrong as well as what it got right.</p>
     <ol class="works">
       <li><a href="https://github.com/Yavkrit/retina-dr-screening">Retina screening</a><p>Flags eyes with diabetic retinopathy that need a doctor, and shows where in the photo it looked. It caught 87% of them against a target of 90%.</p><div class="num">0.95<small>AUC on 400 unseen eyes</small></div></li>
@@ -145,6 +166,7 @@
       <li><a href="https://github.com/Yavkrit/covid19-trend-forecasting">A forecast that lost</a><p>Seven-day COVID-19 forecasts for India, tested at 37 dates. Prophet missed by 56%. Last week’s cases times last week’s growth missed by 14%.</p><div class="num">37<small>forecast dates tested</small></div></li>
       <li><a href="https://github.com/Yavkrit/lime-lifi">LIME</a><p>Arduino firmware for the laser link, and a simulator that found a weakness in bright rooms and the fix for it.</p><div class="num">200<small>bits a second, by laser</small></div></li>
     </ol>
+    <p>Two bigger ones cannot be public: my thesis imaging system, which is in a patent process, and the camera firmware I wrote at eInfochips, which is under a confidentiality agreement.</p>
     <p><a class="go" href="https://github.com/Yavkrit">Everything on GitHub</a></p>
   </div>
 </section>
@@ -164,29 +186,69 @@
 <section class="shot" data-shot="return"><p>And back.</p></section>
 
 <section id="journey" class="left" data-shot="home">
-  <div class="col">
-    <h2>How I got here</h2>
+  <div class="col wide">
+    <h2>Experience</h2>
     <ol class="path">
-      <li><time>2025 to now</time><div><b>AcSIR, CSIR-CSIO, Chandigarh</b><p>Integrated M.Tech and Ph.D. Terahertz imaging, embedded sensing, deep learning.</p></div></li>
-      <li><time>2023 to 2025</time><div><b>eInfochips, an Arrow company</b><p>Embedded software engineer. C++ on Linux for IP cameras: ONVIF and SUNAPI, REST APIs, STM32 drivers, Yocto.</p></div></li>
-      <li><time>2021 to 2022</time><div><b>vivo, DBG Technology</b><p>Manufacturing and systems. Board validation, optical inspection, touchscreen calibration on phone lines.</p></div></li>
-      <li><time>2019 to 2023</time><div><b>CHARUSAT, Gujarat</b><p>B.Tech in Electronics and Communication, CGPA 8.69.</p></div></li>
+      <li><time>Jan 2025 to now</time><div><b>Doctoral research scholar, AcSIR and CSIR-CSIO</b><p>Chandigarh. Terahertz imaging without contact, embedded sensing, and deep learning for biomedical signals. Integrated M.Tech and Ph.D. under Dr. Naveen Sharma.</p></div></li>
+      <li><time>Jun 2023 to Jan 2025</time><div><b>Embedded software engineer, eInfochips, an Arrow company</b><p>C++ on Linux for pan-tilt-zoom and multi-sensor IP cameras. ONVIF profiles S, G, T and M, SUNAPI, REST APIs for video management systems, a network storage module, and STM32 drivers through Yocto.</p></div></li>
+      <li><time>Jun 2021 to Jun 2022</time><div><b>Associate engineer, vivo and DBG Technology</b><p>Phone production lines: circuit board validation, optical inspection, touchscreen calibration and reliability testing.</p></div></li>
     </ol>
-    <p class="note">Also: Advanced Certification in Data Science and AI, IIT Madras Pravartak with Intellipaat.</p>
+    <h3>Education</h3>
+    <ol class="path">
+      <li><time>2026 to now</time><div><b>Ph.D., AcSIR</b><p>Biomedical instrumentation, AI and embedded systems. Comprehensive examination cleared.</p></div></li>
+      <li><time>2025 to 2026</time><div><b>M.Tech, Advanced Instrumentation, AcSIR</b></div></li>
+      <li><time>2019 to 2023</time><div><b>B.Tech, Electronics and Communication, CHARUSAT</b><p>Gujarat. CGPA 8.69 out of 10.</p></div></li>
+    </ol>
+    <p><a class="go" href="https://yavkrit.in/Yavkrit_Vashishtha_Resume.pdf">Résumé (PDF)</a></p>
   </div>
 </section>
 
-<section id="home" class="left end" data-shot="home">
+<section id="toolbox" class="right" data-shot="home2">
+  <div class="col wide">
+    <h2>What I work with</h2>
+    <video src="img/desk.mp4" poster="img/desk.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="An illustrated Yavkrit at a desk by lamplight, looking up from a laptop and smiling"></video>
+    <dl class="facts tools">
+      <div><dt>Languages</dt><dd>C, C++, Python, SQL, Bash</dd></div>
+      <div><dt>Hardware</dt><dd>STM32, Arduino, Raspberry Pi, RTOS, board support packages, Yocto, ARM cross-compilation</dd></div>
+      <div><dt>Drivers</dt><dd>GPIO, SPI, I²C, UART, ADC, interrupts</dd></div>
+      <div><dt>Protocols</dt><dd>ONVIF, SUNAPI, REST, TCP/IP</dd></div>
+      <div><dt>AI and signals</dt><dd>PyTorch, TensorFlow and Keras, scikit-learn, LightGBM, OpenCV, MATLAB, signal processing</dd></div>
+      <div><dt>Every day</dt><dd>Linux, Git, GDB, CMake, Google Test, Postman</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="certificates" class="mid" data-shot="home3">
+  <div class="col full">
+    <h2>Certificates</h2>
+    <ul class="certs">
+      <li><a href="https://yavkrit.in/certificates/ds_ai_cert.pdf"><img src="img/certificates/ds_ai_cert.webp" loading="lazy" alt=""><b>Data Science and AI, Advanced Certification</b></a><span>IIT Madras Pravartak</span></li>
+      <li><a href="https://yavkrit.in/certificates/intellipaat_cert.pdf"><img src="img/certificates/intellipaat_cert.webp" loading="lazy" alt=""><b>Data Science and AI, programme completion</b></a><span>Intellipaat</span></li>
+      <li><a href="https://yavkrit.in/certificates/cpp_unit_testing.pdf"><img src="img/certificates/cpp_unit_testing.webp" loading="lazy" alt=""><b>C++ unit testing with Google Test and Google Mock</b></a><span>Udemy</span></li>
+      <li><a href="https://yavkrit.in/certificates/cpp_adv_pointers.pdf"><img src="img/certificates/cpp_adv_pointers.webp" loading="lazy" alt=""><b>Advanced C: pointers</b></a><span>Udemy</span></li>
+      <li><a href="https://yavkrit.in/certificates/cpp_adv_course.pdf"><img src="img/certificates/cpp_adv_course.webp" loading="lazy" alt=""><b>Advanced C programming</b></a><span>Udemy</span></li>
+      <li><a href="https://yavkrit.in/certificates/ai_managers.pdf"><img src="img/certificates/ai_managers.webp" loading="lazy" alt=""><b>AI for Managers</b></a><span>Microsoft and LinkedIn Learning</span></li>
+      <li><a href="https://yavkrit.in/certificates/android_dev.pdf"><img src="img/certificates/android_dev.webp" loading="lazy" alt=""><b>Android app development</b></a><span>Online certification</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="shot" data-shot="land"></section>
+<section class="shot" data-shot="touch"><p>Home.</p></section>
+
+<section id="home" class="left end" data-shot="dusk">
   <div class="col">
-    <div class="who"><img src="img/portrait.webp" width="900" height="1250" loading="lazy" alt="Yavkrit in a black jacket and checked shirt, looking away from the camera">
-    <div>
-      <h2>Say hello</h2>
-      <p class="lead">The red ring is Chandigarh. That is me.</p>
-      <p>I am glad to hear about research, collaborations, instruments that do not exist yet, or a good theory about dark matter.</p>
-      <p class="links"><a class="go" href="mailto:yvashishtha04@gmail.com">yvashishtha04@gmail.com</a>
-      <a href="https://github.com/Yavkrit">GitHub</a> <a href="https://www.linkedin.com/in/yavkrit-vashishtha-50819b286">LinkedIn</a> <a href="https://yavkrit.in/Yavkrit_Vashishtha_Resume.pdf">Résumé</a> <a href="https://yavkrit.in">yavkrit.in</a></p>
-    </div></div>
-    <p class="note">Earth textures: NASA. Everything else in the sky is computed as you watch. <a href="https://github.com/Yavkrit/yavkrit.github.io">See how</a></p>
+    <h2>Say hello</h2>
+    <p class="lead">I am glad to hear about research, collaborations, embedded and AI roles, instruments that do not exist yet, or a good theory about dark matter.</p>
+    <p class="mail"><a class="go" href="mailto:yvashishtha04@gmail.com">yvashishtha04@gmail.com</a> <button id="copy" type="button">Copy</button></p>
+    <form id="write">
+      <div class="row two"><div><label for="who">Your name</label><input id="who" type="text" name="name" autocomplete="name" required></div>
+      <div><label for="about-what">Subject</label><input id="about-what" type="text" name="subject"></div></div>
+      <label for="words">Message</label><textarea id="words" name="message" rows="3" required></textarea>
+      <div class="send"><button name="via" value="gmail">Continue in Gmail</button><button name="via" value="app">Continue in my mail app</button></div>
+    </form>
+    <p class="links"><a href="https://www.linkedin.com/in/yavkrit-vashishtha-50819b286">LinkedIn</a> <a href="https://github.com/Yavkrit">GitHub</a> <a href="https://yavkrit.in/Yavkrit_Vashishtha_Resume.pdf">Résumé</a> <a href="https://yavkrit.in">yavkrit.in</a></p>
+    <p class="note">Chandigarh, India. Keep scrolling and the days go by. Earth maps: NASA and <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, CC BY 4.0. The rest is computed as you watch, and <a href="https://github.com/Yavkrit/yavkrit.github.io">the code is here</a>.</p>
   </div>
 </section>
 </main>
