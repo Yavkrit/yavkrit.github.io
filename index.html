@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yavkrit Vashishtha: instruments for unseen light</title>
+<meta name="description" content="Yavkrit Vashishtha builds instruments that see in light our eyes miss. Doctoral researcher in terahertz imaging and AI at AcSIR, CSIR-CSIO Chandigarh. Formerly embedded software engineer at eInfochips.">
+<link rel="canonical" href="https://yavkrit.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yavkrit.github.io/">
+<meta property="og:title" content="Yavkrit Vashishtha">
+<meta property="og:description" content="Fall through a wormhole, computed live in your browser, and find the work on the other side.">
+<meta property="og:image" content="https://yavkrit.github.io/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#05060d">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/aboreto.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/yavkrit-seated.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Yavkrit Vashishtha","url":"https://yavkrit.github.io/","jobTitle":"Doctoral researcher","affiliation":{"@type":"Organization","name":"AcSIR, CSIR-Central Scientific Instruments Organisation"},"sameAs":["https://github.com/Yavkrit","https://www.linkedin.com/in/yavkrit-vashishtha-50819b286","https://yavkrit.in"]}</script>
+</head>
+<body>
+<a class="skip" href="#about">Skip to the text</a>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="shade" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="mark" href="#top">Yavkrit</a>
+  <nav aria-label="Sections">
+    <a href="#red-line">11.5 THz</a><a href="#research">Research</a><a href="#lime">LIME</a><a href="#code">Code</a><a href="#journey">Journey</a><a href="#home">Contact</a>
+  </nav>
+</header>
+
+<div class="deck" role="group" aria-label="Film controls">
+  <button id="play" type="button" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg><span>Play the film</span></button>
+  <button id="sound" type="button" aria-pressed="false"><span>Sound off</span></button>
+</div>
+
+<main>
+<section id="top" class="hero" data-shot="hero">
+  <div class="scene" aria-hidden="true">
+    <div class="ground"></div>
+    <img class="seated" src="img/yavkrit-seated.webp" width="1100" height="1257" alt="">
+  </div>
+  <div class="title">
+    <h1><span>Yavkrit</span> <span>Vashishtha</span></h1>
+    <p>I build instruments that see in light our eyes miss.</p>
+  </div>
+</section>
+
+<section id="about" class="left" data-shot="about">
+  <div class="col">
+    <h2>Hello</h2>
+    <p class="lead">I am a doctoral researcher at AcSIR, working at CSIR-CSIO in Chandigarh. I use terahertz light and AI to map how much water skin holds, without touching it.</p>
+    <p>Before the lab I wrote firmware for professional security cameras at eInfochips. So I tend to build the whole chain: the sensor, the board, the code, the model that reads the signal.</p>
+    <p>I also think about the universe more than is strictly useful. That is why there is a wormhole on this page.</p>
+    <div class="dial">
+      <label for="throat">Width of the wormhole’s throat</label>
+      <input id="throat" type="range" min="0.35" max="2.2" step="0.01" value="1">
+      <p class="note">This is an Ellis wormhole, not a video. Your graphics card is tracing how light bends through it, for every pixel, right now. The sky inside the circle belongs to the other side.</p>
+    </div>
+  </div>
+</section>
+
+<section class="shot" data-shot="fall"><p>Keep going.</p></section>
+<section class="shot" data-shot="throat"></section>
+<section class="shot short" data-shot="out"></section>
+<section class="shot" data-shot="far"><p>A different sky.</p></section>
+
+<section id="red-line" class="right" data-shot="star">
+  <div class="col">
+    <h2>The red line</h2>
+    <p class="lead">In <cite>Project Hail Mary</cite>, a microbe eats the Sun. What gives it away is a thin arc of infrared light, 25.984 microns long in wavelength.</p>
+    <p>Turn that into a frequency and you get 11.5 terahertz. The fictional clue that saves the Earth sits in the band I work with every day.</p>
+    <p>I gave a talk on the physics of that microbe for IEEE Day at our student branch: what E = mc² would really buy it, and how few doublings it needs to dim a star.</p>
+  </div>
+</section>
+
+<section class="still left" data-shot="line">
+  <figure><img src="img/talk.webp" width="900" height="800" loading="lazy" alt="Yavkrit speaking at a lectern beside a slide titled A microbe that eats sunlight">
+  <figcaption>“A microbe that eats sunlight”, IEEE AcSIR-CSIO Student Branch, IEEE Day 2026</figcaption></figure>
+</section>
+
+<section id="research" class="left" data-shot="disc">
+  <div class="col">
+    <h2>One band, two ends</h2>
+    <p class="lead">Astronomers photograph newborn planets in this light. I point it at feet.</p>
+    <p>The rings behind these words are drawn after the discs that ALMA, a telescope in Chile, sees at wavelengths around a millimetre. Cold dust glows there. Water, back here on Earth, soaks the same waves up. That makes them a good way to see how wet something is.</p>
+    <p>Dry skin on the sole can crack and ulcerate, and today’s meters check one small spot at a time, by contact. My thesis is <em>AI-Assisted Computational Terahertz Imaging for Plantar Skin Hydration Mapping</em>: rebuild the whole foot from a small camera’s overlapping views, then map its moisture.</p>
+  </div>
+</section>
+
+<section class="left narrow" data-shot="disc2">
+  <div class="col">
+    <dl class="facts">
+      <div><dt>2 Dec 2026</dt><dd>Comprehensive examination cleared, with the second doctoral committee review</dd></div>
+      <div><dt>2026</dt><dd>M.Tech in Advanced Instrumentation completed</dd></div>
+      <div><dt>Supervisor</dt><dd>Dr. Naveen Sharma, CSIR-CSIO and AcSIR</dd></div>
+    </dl>
+    <p class="note">The work is unpublished and going through a patent process, so its data and code are not here.</p>
+  </div>
+</section>
+
+<section id="lime" class="left" data-shot="pulsar">
+  <div class="col">
+    <h2>Messages in light</h2>
+    <p class="lead">A pulsar is a dead star that sweeps the dark with a beam. In 1967 its ticking was so regular that its discoverers nicknamed it Little Green Men.</p>
+    <p>I built something humbler that also talks in pulses. LIME is two boxes that send text and live voice to each other over red laser beams, both ways at once. The receivers are small solar panels.</p>
+    <p>Its trick is that it needs no tuning. Each box reads the light already in the room, adds a margin, and uses that as the line between a 0 and a 1.</p>
+    <dl class="facts">
+      <div><dt>100 of 100</dt><dd>messages correct at 1 metre</dd></div>
+      <div><dt>94 of 100</dt><dd>at 3 metres</dd></div>
+      <div><dt>10 to 800 lux</dt><dd>room light handled with no one touching it</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="right" data-shot="pulsar2">
+  <div class="col wide">
+    <h3>Try the link</h3>
+    <form class="bench" onsubmit="return false">
+      <div class="row">
+        <label for="msg">Message</label><input id="msg" type="text" maxlength="8" value="HELLO" autocomplete="off" spellcheck="false">
+        <label for="lux">Room light <output id="luxv">400 lux</output></label><input id="lux" type="range" min="10" max="800" step="10" value="400">
+      </div>
+      <canvas id="trace" width="1200" height="380" role="img" aria-label="Voltage at the solar panel over time with the two detection thresholds"></canvas>
+      <div class="read" aria-live="polite">
+        <p class="a"><span>Sets its own line</span><output id="outA"></output></p>
+        <p class="f"><span>Line fixed in a dark room</span><output id="outF"></output></p>
+      </div>
+    </form>
+    <p class="note">Simulated with the noise I measured on the real bench. <a href="https://github.com/Yavkrit/lime-lifi">Firmware and simulator</a></p>
+    <figure class="small"><img src="img/lime.webp" width="1100" height="825" loading="lazy" alt="The two LIME nodes on a lab bench: Arduino boards, keypads, displays and hand-built audio circuits"><figcaption>Both nodes on the bench at CSIR-CSIO</figcaption></figure>
+  </div>
+</section>
+
+<section id="code" class="left" data-shot="galaxy">
+  <div class="col wide">
+    <h2>Code you can run</h2>
+    <p class="lead">Each of these is tested, and each one reports what it got wrong as well as what it got right.</p>
+    <ol class="works">
+      <li><a href="https://github.com/Yavkrit/retina-dr-screening">Retina screening</a><p>Flags eyes with diabetic retinopathy that need a doctor, and shows where in the photo it looked. It caught 87% of them against a target of 90%.</p><div class="num">0.95<small>AUC on 400 unseen eyes</small></div></li>
+      <li><a href="https://github.com/Yavkrit/retail-sales-forecasting">Sales, 12 weeks ahead</a><p>Forecasts all 45 Walmart stores and has to beat “same week last year” to count. Holidays lift sales 8% on average, but Thanksgiving week lifts them 41%.</p><div class="num">4.0%<small>average miss</small></div></li>
+      <li><a href="https://github.com/Yavkrit/customer-churn-deep-learning">Who is about to leave</a><p>Three small neural networks, then models that use every column. Plain gradient boosting won, so the project ends with whom to call and what a call is worth.</p><div class="num">0.87<small>AUC on 1,409 customers</small></div></li>
+      <li><a href="https://github.com/Yavkrit/covid19-trend-forecasting">A forecast that lost</a><p>Seven-day COVID-19 forecasts for India, tested at 37 dates. Prophet missed by 56%. Last week’s cases times last week’s growth missed by 14%.</p><div class="num">37<small>forecast dates tested</small></div></li>
+      <li><a href="https://github.com/Yavkrit/lime-lifi">LIME</a><p>Arduino firmware for the laser link, and a simulator that found a weakness in bright rooms and the fix for it.</p><div class="num">200<small>bits a second, by laser</small></div></li>
+    </ol>
+    <p><a class="go" href="https://github.com/Yavkrit">Everything on GitHub</a></p>
+  </div>
+</section>
+
+<section id="questions" class="left" data-shot="galaxy2">
+  <div class="col">
+    <h2>Still open</h2>
+    <p class="lead">Questions I would trade a good many answers for.</p>
+    <ul class="qs">
+      <li><b>What is most of it made of?</b> Galaxies like this one spin too fast for the matter we can see. About 85% of all matter is something we have never caught.</li>
+      <li><b>Where is everyone?</b> Hundreds of billions of stars in our galaxy alone, most with planets, and so far a silent sky.</li>
+      <li><b>Can you really cross one?</b> The equations allow the wormhole you came through. Holding it open takes negative energy, and nobody knows how to gather enough.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="shot" data-shot="return"><p>And back.</p></section>
+
+<section id="journey" class="left" data-shot="home">
+  <div class="col">
+    <h2>How I got here</h2>
+    <ol class="path">
+      <li><time>2025 to now</time><div><b>AcSIR, CSIR-CSIO, Chandigarh</b><p>Integrated M.Tech and Ph.D. Terahertz imaging, embedded sensing, deep learning.</p></div></li>
+      <li><time>2023 to 2025</time><div><b>eInfochips, an Arrow company</b><p>Embedded software engineer. C++ on Linux for IP cameras: ONVIF and SUNAPI, REST APIs, STM32 drivers, Yocto.</p></div></li>
+      <li><time>2021 to 2022</time><div><b>vivo, DBG Technology</b><p>Manufacturing and systems. Board validation, optical inspection, touchscreen calibration on phone lines.</p></div></li>
+      <li><time>2019 to 2023</time><div><b>CHARUSAT, Gujarat</b><p>B.Tech in Electronics and Communication, CGPA 8.69.</p></div></li>
+    </ol>
+    <p class="note">Also: Advanced Certification in Data Science and AI, IIT Madras Pravartak with Intellipaat.</p>
+  </div>
+</section>
+
+<section id="home" class="left end" data-shot="home">
+  <div class="col">
+    <div class="who"><img src="img/portrait.webp" width="900" height="1250" loading="lazy" alt="Yavkrit in a black jacket and checked shirt, looking away from the camera">
+    <div>
+      <h2>Say hello</h2>
+      <p class="lead">The red ring is Chandigarh. That is me.</p>
+      <p>I am glad to hear about research, collaborations, instruments that do not exist yet, or a good theory about dark matter.</p>
+      <p class="links"><a class="go" href="mailto:yvashishtha04@gmail.com">yvashishtha04@gmail.com</a>
+      <a href="https://github.com/Yavkrit">GitHub</a> <a href="https://www.linkedin.com/in/yavkrit-vashishtha-50819b286">LinkedIn</a> <a href="https://yavkrit.in/Yavkrit_Vashishtha_Resume.pdf">Résumé</a> <a href="https://yavkrit.in">yavkrit.in</a></p>
+    </div></div>
+    <p class="note">Earth textures: NASA. Everything else in the sky is computed as you watch. <a href="https://github.com/Yavkrit/yavkrit.github.io">See how</a></p>
+  </div>
+</section>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
