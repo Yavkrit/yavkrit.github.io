@@ -1,6 +1,6 @@
 # yavkrit.github.io
 
-My portfolio: **https://yavkrit.github.io**
+My portfolio: **https://yavkrit.online**
 
 Experience, research, projects and CV, set over a scene that is drawn live in the browser. Scrolling takes a rocket from the lawn of CSIR-CSIO in Chandigarh into space and back home again.
 
