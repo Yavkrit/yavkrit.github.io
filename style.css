@@ -61,6 +61,7 @@ h1 span{display:block}
 .narrow{min-height:100vh}
 .js .title{opacity:0;transform:translateY(1.2rem);transition:opacity 1.4s,transform 1.6s cubic-bezier(.2,.7,.2,1)}.js.landed .title{opacity:1;transform:none}
 body::after{content:"";position:fixed;inset:0;background:#e9d3c4;opacity:var(--veil,0);pointer-events:none}
+body::before{content:"";position:fixed;z-index:1;inset:0;opacity:var(--burn,0);pointer-events:none;background:radial-gradient(120vmax 90vmax at 50% 108%,#fff3dc,#ffc27a 26%,#f0642c 52%,#7c1f22 78%,#2a0c1c)}
 .alt{position:fixed;z-index:5;left:var(--edge);bottom:2.1rem;font:400 1rem/1 var(--mono);color:var(--bone);text-shadow:0 0 1rem var(--ink);transition:opacity .5s;pointer-events:none}
 .col.hello{width:min(50rem,100%);display:grid;grid-template-columns:minmax(9rem,16rem) 1fr;gap:clamp(1.4rem,3vw,2.8rem);align-items:center}
 .hello img{width:100%;height:auto;border-radius:3px}.hello>*+*{margin-top:0}.hello div>*+*{margin-top:1.1em}

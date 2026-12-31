@@ -163,10 +163,13 @@ function frame(now) {
   if (opening && (k >= 1 || y > 30)) { opening = false; root.classList.add('landed'); }
   if (opening && k < .74) sky.opening(now / 1000, clamp(k / .74));
   else sky?.render(now / 1000, a.shot, b.shot, t, ptr);
+  const burn = b.shot === 'land' ? clamp(1.25 - Math.abs(t - .42) / .13) : 0;       // coming back through the air
   root.style.setProperty('--veil', opening ? clamp(1 - Math.abs(k - .74) / .22) : 0);
+  root.style.setProperty('--burn', burn);
 
-  const km = sky?.altitude(a.shot, b.shot, t);
+  const at = sky?.altitude(a.shot, b.shot, t), km = at?.km;
   alt.textContent = km == null || opening ? '' : km < 1 ? `${Math.round(km * 1000)} m` : `${km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString('en-IN')} km`;
+  if (alt.textContent && at.note) alt.textContent += `, ${at.note}`;
   alt.style.opacity = km > .005 ? 1 : 0;
 
   const last_ = marks[marks.length - 1], home = clamp((last_.y - y) / innerHeight / .9, 0, 1.6), h = Math.min(clamp(y / innerHeight, 0, 1.6), home);

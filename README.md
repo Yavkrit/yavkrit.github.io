@@ -2,7 +2,7 @@
 
 My site: **https://yavkrit.github.io**
 
-A film you scroll. It starts at dawn in a field in India, with a rocket on the pad. Scrolling launches it, up through the clouds and into a wormhole, past a star, a planet-forming disc, a pulsar and a galaxy, and back down to the same field at dusk. Scroll past the end and the days keep going.
+A film you scroll. It starts at dawn in a field in India, with a rocket on the pad. Scrolling launches it. The boosters fall away, then the first stage, then the nose opens on a capsule, and the camera goes in through its window and out the other side to a wormhole, past a star, a planet-forming disc, a pulsar and a galaxy, and back to the same field at dusk, under three parachutes. Scroll past the end and the days keep going.
 
 Click any empty piece of sky to put a black hole there. Drag it, or change its mass.
 

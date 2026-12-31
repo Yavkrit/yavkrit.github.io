@@ -80,7 +80,7 @@ vec3 ray(){vec2 p=v;p.x*=R.x/R.y;vec2 b=p-BH.xy;p-=b*BH.z*BH.z/max(dot(b,b),BH.z
 // Null geodesics of the Ellis wormhole, ds2 = -dt2 + dl2 + (b2 + l2) dOmega2.
 // l > 0 is our universe, l < 0 the other one. The camera sits at l = L on the +z axis.
 export const HOLE = COMMON + `
-uniform float L,B;uniform vec3 SD;
+uniform float L,B,PORT;uniform vec3 SD;
 void main(){
  vec3 d=ray(),n=vec3(0,0,1);
  float p=dot(d,n);vec3 t=d-p*n;float sn=length(t);t/=max(sn,1e-5);
@@ -106,6 +106,15 @@ void main(){
  }
  float edge=abs(h-B);
  c+=vec3(.55,.75,.95)*.05*exp(-edge*edge*90./(B*B))*smoothstep(.2,2.,L);
+ if(PORT<4.){vec2 p=v;p.x*=R.x/R.y;float r=length(p),w=2.5/R.y,x=r/PORT;vec2 u=p/max(r,1e-4);
+  vec2 pad=abs(fract((p+vec2(0.,.1))*2.6)-.5);float seam=smoothstep(.5,.44,max(pad.x,pad.y));
+  vec3 wall=(vec3(.0050,.0055,.0075)+vec3(.050,.040,.042)*exp(-max(x-1.2,0.)*1.7))*(.35+.65*seam)*(1.-.5*pow(max(pad.x,pad.y)*2.,4.))*(.8+.4*vn(vec3(p*60.,1.)));
+  float ring=smoothstep(1.30,1.27,x),lip=smoothstep(1.,1.07,x);
+  vec3 metal=(vec3(.030,.033,.040)+vec3(.20,.13,.10)*pow(max(dot(u,normalize(vec2(-.5,-.85))),0.),3.)*(1.-lip)+vec3(.10,.12,.17)*pow(max(dot(u,normalize(vec2(.35,.93))),0.),4.)*lip);
+  float an=atan(p.y,p.x)*12./6.2831853,bo=length(vec2((fract(an)-.5)*.5236*x,x-1.17));metal*=1.-.75*smoothstep(.034,.026,bo);metal+=vec3(.10)*smoothstep(.006,.0,abs(bo-.03))*u.y;
+  vec3 in_=mix(wall,metal,ring);
+  vec2 g=(p-vec2(0.,-.80))/.045,gc=floor(g);if(abs(gc.x)<9.&&gc.y>=-1.&&gc.y<1.&&PORT<1.6)in_+=mix(vec3(1.,.35,.22),vec3(.35,.85,.95),step(.35,h31(vec3(gc,3.))))*.30*smoothstep(.20,.05,length(fract(g)-.5))*step(.45,h31(vec3(gc,floor(T*.7+h31(vec3(gc,8.))*9.))));
+  c=mix(c,in_*smoothstep(.0,.10,PORT),smoothstep(1.-w/PORT,1.+w/PORT,x));}
  o=vec4(film(c),1.);
 }`;
 
@@ -239,18 +248,41 @@ void main(){
 
 // The ascent. S runs from 0 (dawn on the ground) to 1 (space). Metres near the rocket, kilometres for the planet.
 export const LAUNCH = COMMON + `
-uniform float S,RY,IGN;float LIT,HI;uniform vec3 P,SUNL;uniform mat3 M;uniform sampler2D DAY;
+uniform float S,RY,IGN;uniform vec4 PT;uniform vec3 CP,PR;   // PR: the camera measured from the rocket, so nothing jitters at 600 km
+float LIT,HI;uniform vec3 P,SUNL;uniform mat3 M;uniform sampler2D DAY;
 const float RE=6371.;
 mat2 rot(float a){float s=sin(a),c=cos(a);return mat2(c,-s,s,c);}
 float cap(vec3 p,float a,float b,float r){p.y-=clamp(p.y,a,b);return length(p)-r;}
 float cyl(vec3 p,float a,float b,float r){vec2 d=vec2(length(p.xz)-r,abs(p.y-.5*(a+b))-.5*(b-a));return min(max(d.x,d.y),0.)+length(max(d,0.));}
 float box(vec3 p,vec3 b){vec3 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.);}
+float ogive(vec3 p){float h=clamp((p.y-44.)/13.,0.,1.);return length(p.xz)-2.5*sqrt(max(1.-h*h*.985,0.));}
+int PART;float ID;vec3 Q;
+void take(inout float d,float e,float id,vec3 q){if(e<d){d=e;ID=id;Q=q;}}
+const vec3 WN=vec3(.4954,.2004,-.8453);           // which way the window faces
+float capsule(vec3 p,inout float d){              // base at y = 0
+ float r=mix(2.15,.78,clamp(p.y/4.7,0.,1.));float c=max((length(p.xz)-r)*.95,max(-p.y,p.y-4.7));c=min(c,cyl(p,-.35,.12,2.25));c=min(c,cyl(p,4.6,5.1,.55));
+ vec3 w=p-vec3(0.,2.45,0.)-WN*1.36;float a=dot(w,WN),b=length(w-WN*a);
+ c=min(c,max(abs(b-.80)-.09,abs(a)-.20));
+ take(d,c,3.,p);take(d,max(b-.74,abs(a)-.10),5.,vec3(b,a,0.));return d;}
 float ship(vec3 p){
- float h=clamp((p.y-44.)/13.,0.,1.),R=2.5*sqrt(max(1.-h*h*.985,0.));
- float d=max(length(p.xz)-R,max(5.-p.y,p.y-57.))*.72;
- d=min(d,cyl(p,2.6,5.,1.7));
- vec3 q=p;q.xz=abs(q.xz*mat2(.7071,-.7071,.7071,.7071));if(q.z>q.x)q.xz=q.zx;q.x-=3.75;
- float g=clamp((q.y-20.)/7.,0.,1.);d=min(d,max(length(q.xz)-1.25*sqrt(max(1.-g*g*.98,0.)),max(2.5-q.y,q.y-27.))*.7);
+ float d=1e5;
+ if(PT.w>.5){                                     // under three parachutes, then on the grass
+  vec3 q=p-CP;float k=smoothstep(.03,.15,S);vec3 u=q/1.7;float e=1e5;capsule(u,e);d=e*1.7;if(k<.02)return d;
+  float a0=atan(q.z,q.x),sec=6.2831853/3.,a1=(floor(a0/sec)+.5)*sec;
+  vec3 c=vec3(cos(a1)*7.2,8.+26.*k,sin(a1)*7.2);c.x-=16.*(1.-k);vec3 g=q-c;g.y/=max(k,.12);
+  float dome=max(abs(length(g*vec3(1.,1.35,1.))-6.6)-.07,-g.y-.6)*.62;take(d,dome,4.,g);
+  vec3 top=vec3(0.,8.4,0.);for(int i=0;i<4;i++){float an=float(i)*1.5708+.6;vec3 rim=c+vec3(cos(an)*6.5,-.4,sin(an)*6.5)-top,h=q-top;float s=clamp(dot(h,rim)/dot(rim,rim),0.,1.);take(d,length(h-rim*s)-.045,6.,q);}
+  return d*.9;}
+ if(PT.y<1.){vec3 q=p;q.y+=95.*PT.y*PT.y;float e=max(length(q.xz)-2.5,max(5.-q.y,q.y-32.));e=min(e,cyl(q,2.6,5.,1.7));take(d,e*.95,1.,q);}
+ take(d,max(length(p.xz)-2.5,max(32.-p.y,p.y-44.)),1.,p);take(d,cyl(p,29.9,32.,1.15),7.,p);
+ if(PT.x<1.){vec3 q=p;q.xz=abs(q.xz*mat2(.7071,-.7071,.7071,.7071));if(q.z>q.x)q.xz=q.zx;q.x-=3.75+17.*PT.x;q.y+=46.*PT.x*PT.x;
+  q.y-=14.;q.xy=rot(-.75*PT.x)*q.xy;q.y+=14.;
+  float g=clamp((q.y-20.)/7.,0.,1.);take(d,max(length(q.xz)-1.25*sqrt(max(1.-g*g*.98,0.)),max(2.5-q.y,q.y-27.))*.7,2.,q);}
+ if(PT.z<=0.)take(d,max(ogive(p),max(44.-p.y,p.y-57.))*.72,1.,p);
+ else{capsule(p-vec3(0.,44.3,0.),d);
+  if(PT.z<1.){vec3 q=p;float sd=dot(p.xz,vec2(.8628,.5056))>0.?1.:-1.;vec2 ax=vec2(.8628,.5056)*sd;float al=dot(q.xz,ax);vec2 ot=q.xz-ax*al;
+   al-=10.*PT.z*PT.z+1.2*PT.z;q.y+=16.*PT.z*PT.z;vec2 m=rot(-.85*PT.z)*vec2(al,q.y-44.);al=m.x;q.y=m.y+44.;q.xz=ot+ax*al;
+   float o=ogive(q);take(d,max(max(max(o,-o-.16),max(44.-q.y,q.y-57.)),-al)*.72,8.,q);}}
  return d;}
 float tower(vec3 p){
  vec3 q=p-vec3(11.,0.,3.);float d=box(q-vec3(0,29.,0),vec3(2.3,29.,2.3));if(d>1.5)return d;
@@ -260,9 +292,9 @@ float tower(vec3 p){
  float beam=max(abs(e.y)-.16,d);beam=max(beam,min(1.9-abs(q.x),1.9-abs(q.z))*-1.<0.?-9.:beam);
  float x=abs(abs(e.x)-abs(e.y))-.12;x=max(x*.7,max(d,min(2.05-abs(q.x),2.05-abs(q.z))));
  return min(min(post,max(abs(e.y)-.14,d)),x);}
-float mapS(vec3 p,out float id){float a=ship(p-vec3(0,RY,0));id=1.;
- if(RY<1500.){float b=tower(p);b=min(b,box(p-vec3(5.6,41.,1.4),vec3(3.6,.35,.35)));b=min(b,box(p-vec3(0,.6,0),vec3(13.,1.1,11.)));if(b<a){a=b;id=2.;}}
- return a;}
+float mapS(vec3 p){
+ if(PART==0)return ship(p);
+ float b=tower(p);if(PT.w<.5)b=min(b,box(p-vec3(5.6,41.,1.4),vec3(3.6,.35,.35)));ID=9.;Q=p;return min(b,box(p-vec3(0,.6,0),vec3(13.,1.1,11.)));}
 vec3 air(vec3 d,float a,float hy){            // a: how much air is left above us, 1 on the ground
  float e=max(d.y-hy,0.),s=max(dot(d,SUNL),0.);
  float thin=mix(30.,3.4,a),h=exp(-e*thin);
@@ -308,28 +340,40 @@ void main(){
   k=mix(k,k*.8+.08,up);k=mix(k,vec3(dot(k,vec3(.33)))*1.25,HI)*mix(.05,1.,LIT);c=mix(c,mix(k,aircol,1.-exp(-dc/60.)),s0*.92*exp(-dc/95.));}
  // rocket and pad
  float gl=IGN;vec3 fire=vec3(1.,.52,.18);
- bool pad=RY<1500.;vec2 bo=P.xz-(pad?vec2(2.,1.):vec2(0.));float br=pad?18.:6.,ba=max(dot(d.xz,d.xz),1e-6),ob=dot(bo,d.xz),od=ob*ob-ba*(dot(bo,bo)-br*br),ts=1e6;
- if(od>0.){float t=(-ob-sqrt(od))/ba,te=(-ob+sqrt(od))/ba,id=0.,i2,y0=((pad?-1.:RY+2.)-P.y)/d.y,y1=((pad?max(62.,RY+60.):RY+60.)-P.y)/d.y;t=max(max(t,min(y0,y1)),0.);te=min(te,max(y0,y1));
-  if(t<te)
-  for(int i=0;i<90;i++){float m=mapS(P+d*t,id);if(m<.0006*t){ts=t;break;}t+=m;if(t>te)break;}
-  if(ts<1e5&&ts<tg*1000.){vec3 p=P+d*ts;vec2 e=vec2(.05,0);float x0=mapS(p,i2);
-   vec3 n=normalize(vec3(mapS(p+e.xyy,i2)-x0,mapS(p+e.yxy,i2)-x0,mapS(p+e.yyx,i2)-x0));
-   vec3 q=p-vec3(0,RY,0);vec3 al=vec3(.16,.15,.15);
-   if(id<1.5){al=vec3(.80,.78,.74);float r=length(q.xz);
-    if(r<2.8){al=mix(al,vec3(.05,.055,.07),step(abs(q.y-31.),.9)+step(abs(q.y-9.),2.));al=mix(al,vec3(.86,.20,.16),step(abs(q.y-33.2),.5));al*=1.-.25*step(.96,fract(q.y*.21));}
-    else al=mix(al,vec3(.10,.10,.12),step(q.y,6.));if(q.y<5.)al=vec3(.09);}
-   float li=max(dot(n,SUNL),0.),fr=pow(1.-max(dot(n,-d),0.),3.);
-   vec3 am=mix(vec3(.05,.07,.12),vec3(.22,.24,.34)*mix(.16,1.,LIT),a)*(.6+.4*n.y);
-   vec3 k=al*(am+mix(vec3(1.,.66,.42),vec3(1.,.95,.86),HI)*li*1.5*LIT)+fr*air(reflect(d,n),a,hy)*.35;
-   float fd=length(p-vec3(0,RY-6.,0));k+=al*fire*gl*max(.25-.75*n.y,0.)*260./(fd*fd+90.);
-   c=k;}
+ float ts=1e6;
+ for(int j=0;j<2;j++){
+  if(j==1&&RY>=1500.)break;PART=j;bool cap=PT.w>.5;vec3 O=j==0&&!cap?PR:P;
+  vec2 bc=j==1?vec2(2.,1.):cap?CP.xz-vec2(3.,0.):vec2(0.),bo=O.xz-bc;
+  float br=j==1?18.:cap?18.:5.4+(PT.x<1.?26.*PT.x:0.)+(PT.z<1.?20.*PT.z:0.);
+  float lo=j==1?-1.:cap?CP.y-1.:2.-(PT.y<1.?95.*PT.y*PT.y:-27.)-(PT.x<1.?62.*PT.x:0.),hi=j==1?62.:cap?CP.y+44.:60.;
+  float ba=max(dot(d.xz,d.xz),1e-6),ob=dot(bo,d.xz),od=ob*ob-ba*(dot(bo,bo)-br*br);if(od<=0.)continue;
+  float t=(-ob-sqrt(od))/ba,te=(-ob+sqrt(od))/ba,y0=(lo-O.y)/d.y,y1=(hi-O.y)/d.y;t=max(max(t,min(y0,y1)),0.);te=min(min(te,max(y0,y1)),ts);
+  float hit=-1.;for(int i=0;i<96;i++){if(t>te)break;float m=mapS(O+d*t);if(m<.0005*t+.0004){hit=t;break;}t+=m;}
+  if(hit<0.||hit>tg*1000.)continue;
+  ts=hit;vec3 p=O+d*ts;mapS(p);float id=ID;vec3 q=Q;float ee=clamp(ts*.0006,.004,.05);vec2 e=vec2(1.,-1.)*ee;
+  vec3 n=normalize(e.xyy*mapS(p+e.xyy)+e.yyx*mapS(p+e.yyx)+e.yxy*mapS(p+e.yxy)+e.xxx*mapS(p+e.xxx));
+  vec3 al=vec3(.16,.15,.15);float gloss=.35;
+  if(id<1.5||id>7.5&&id<8.5){al=vec3(.80,.78,.74);
+   al=mix(al,vec3(.05,.055,.07),step(abs(q.y-31.),.9)+step(abs(q.y-9.),2.));al=mix(al,vec3(.86,.20,.16),step(abs(q.y-33.4),.5));al*=1.-.25*step(.96,fract(q.y*.21));
+   al*=.93+.07*step(.03,abs(fract(atan(q.z,q.x)*1.27324)-.5));if(q.y<5.)al=vec3(.09);if(id>7.5&&dot(n,vec3(q.x,0.,q.z))<0.)al=vec3(.34,.30,.20);}
+  else if(id<2.5)al=mix(vec3(.80,.78,.74),vec3(.10,.10,.12),step(q.y,6.));
+  else if(id<3.5){al=mix(vec3(.62,.60,.57),vec3(.10,.075,.06),step(q.y,.14));float a=atan(q.z,q.x);al*=.82+.18*smoothstep(.0,.05,abs(fract(a*1.9099)-.5));al*=.85+.15*smoothstep(.0,.05,abs(fract(q.y*.9)-.5));al*=.86+.28*vn(q*9.);if(PT.w>.5)al*=mix(vec3(.40,.30,.24),vec3(1.),smoothstep(.0,3.6,q.y+vn(q*3.)*1.4));}
+  else if(id<4.5){float a=atan(q.z,q.x);al=mix(vec3(.90,.40,.12),vec3(.88,.86,.80),step(.5,fract(a*1.9099)));if(dot(n,q)<0.)n=-n;gloss=0.;}
+  else if(id<5.5){al=vec3(.004,.0045,.006);gloss=.25*smoothstep(1.2,9.,ts);}
+  else if(id<6.5)al=vec3(.5);else if(id<7.5)al=vec3(.12,.11,.11);
+  float li=max(dot(n,SUNL),0.),fr=pow(1.-max(dot(n,-d),0.),3.);if(id>3.5&&id<4.5)li=.35*li+.35*max(dot(-n,SUNL),0.)+.2;
+  vec3 am=mix(vec3(.05,.07,.12),vec3(.22,.24,.34)*mix(.16,1.,LIT),a)*(.6+.4*n.y);am+=(vec3(.16,.20,.28)*max(.35-n.y*.65,0.)+vec3(.40,.38,.37)*pow(max(dot(n,normalize(-d+vec3(.5,.55,-.1))),0.),1.5))*(1.-a);
+  vec3 k=al*(am+mix(vec3(1.,.66,.42),vec3(1.,.95,.86),max(HI,1.-a))*li*1.5*LIT)+fr*air(reflect(d,n),a,hy)*gloss;
+  if(id<2.5&&n.y<-.6&&PT.x>0.)k=vec3(.03);
+  float fd=length(p-vec3(0,j==0&&!cap?-6.:RY-6.,0));k+=al*fire*gl*max(.25-.75*n.y,0.)*260./(fd*fd+90.);
+  c=k;
  }
  // exhaust: tight near the ground, spreading as the air thins
  if(gl>.001){
-  float spread=mix(1.,7.,1.-a),len=mix(46.,150.,1.-a);vec3 A=vec3(0,RY+2.4,0),w=P-A;vec3 u=vec3(0,-1,0);
+  float spread=mix(1.,7.,1.-a),len=mix(46.,150.,1.-a);vec3 A=vec3(0,2.4,0),w=PR-A;vec3 u=vec3(0,-1,0);
   float ur=dot(u,d),uw=dot(u,-w)*-1.,rw=dot(d,w);uw=dot(u,w);
-  float k=clamp((uw-ur*rw)/max(1.-ur*ur,1e-4),0.,len),t=max(dot(A+u*k-P,d),0.);
-  float b=length(P+d*t-A-u*k),f=k/len;
+  float k=clamp((uw-ur*rw)/max(1.-ur*ur,1e-4),0.,len),t=max(dot(A+u*k-PR,d),0.);
+  float b=length(PR+d*t-A-u*k),f=k/len;
   float wd=(1.5+f*5.*spread*.55)*(1.+.12*sin(k*.9-T*38.)*(1.-f));
   float n=vn(vec3(b*.5,k*.16-T*16.,T*3.));
   float g=exp(-b*b/(wd*wd))*pow(1.-f,1.4)*(.75+.5*n);

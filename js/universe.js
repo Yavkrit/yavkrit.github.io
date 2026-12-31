@@ -16,6 +16,8 @@ export const SHOTS = {
   ignite: { s: .20, off: [0, 0] },
   climb:  { s: .46, off: [0, 0] },
   clouds: { s: .66, off: [0, 0] },
+  stage:  { s: .765, off: [0, 0] },
+  nose:   { s: .90, off: [0, 0] },
   space:  { s: 1, off: [0, 0] },
   speck:  { l: 34, off: [0, 0] },
   hero:   { l: 9, off: [0, 0] },
@@ -36,7 +38,7 @@ export const SHOTS = {
   home:   { p: [4, 5.5, 378.5], at: [0, 0, 400], w: w(0, 0, 0, 0, 1, 1), off: [-.42, .06] },
   home2:  { p: [-5, 7, 380], at: [0, 0, 400], w: w(0, 0, 0, 0, 1, 0), off: [.44, .04] },
   home3:  { p: [2.5, 8.5, 389], at: [0, 1, 400], w: w(0, 0, 0, 0, 1, 0), off: [0, .46] },
-  land:   { s: .80, phi: 2.72, off: [0, 0] },
+  land:   { s: .52, phi: 2.72, off: [0, 0] },
   touch:  { s: .30, phi: 2.86, off: [0, 0] },
   dusk:   { s: 0, phi: 3.03, off: [0, 0] },
 };
@@ -148,9 +150,10 @@ export function createUniverse(canvas, { still = false } = {}) {
     gl.uniform1f(o.u.EXPO, expo); gl.uniformMatrix3fv(o.u.C, false, cam);
     gl.uniform3fv(o.u.BH, api.hole); gl.uniform1i(o.u.SA, skyUnit); gl.uniform1i(o.u.SB, skyUnit + 1);
   };
+  let port = 9;                                    // radius of the capsule window, seen from inside
   const drawHole = (T, l, off, ptr, expo, alpha = 1) => {
     draw(hole, T, camera([0, 0, -1], off, ptr), expo, alpha);
-    gl.uniform1f(hole.u.L, l); gl.uniform1f(hole.u.B, api.throat); gl.uniform3f(hole.u.SD, 0, 0, 1); tri();
+    gl.uniform1f(hole.u.L, l); gl.uniform1f(hole.u.B, api.throat); gl.uniform1f(hole.u.PORT, port); gl.uniform3f(hole.u.SD, 0, 0, 1); tri();
   };
   const drawWorld = (T, s, ptr, expo, alpha = 1) => {
     draw(world, T, camera(V.norm(V.sub(s.at, s.p)), s.off, ptr), expo, alpha);
@@ -164,15 +167,26 @@ export function createUniverse(canvas, { still = false } = {}) {
   const step = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const rocketY = s => s < .15 ? 0 : 42 * (Math.exp((s - .15) * 11.2) - 1);
   const look = (from, to) => V.norm(V.sub(to, from));
+  const WN = V.norm([.4954, .2004, -.8453]), FIELD = [6, 0, -108];      // the capsule's window, and where it lands
   const ascent = s => {
-    const y = rocketY(s), ride = step(.27, .48, s), away = step(.86, 1, s);
-    const ground = [34, 3.2, -172], beside = [96 - 30 * away, y + 34 + 26 * step(.5, .8, s) - 90 * away, -118 - 420 * away];
-    const p = mix(ground, beside, ride); p[1] = Math.max(3.2, p[1]);
+    const y = rocketY(s), ride = step(.27, .48, s);
+    const ground = [34, 3.2, -172], beside = [96, y + 34 + 26 * step(.5, .8, s), -118];
     const watch = [-14, 24 + y * step(.17, .24, s), 0];
-    const at = mix(mix(watch, [6, y + 26, 0], step(.2, .40, s)), [20, y + 6, 40], step(.5, .8, s));
-    let f = look(p, at);
-    f = V.norm(mix(f, V.norm([.10, .52, .85]), away));
-    return { p, f, y, alt: Math.max(0, y) / 1000 };
+    let p = mix(ground, beside, ride); p[1] = Math.max(3.2, p[1]);
+    let at = mix(mix(watch, [6, y + 26, 0], step(.2, .40, s)), [2, y + 27, 0], step(.5, .72, s));
+    // One unbroken move: in towards the ship, along the line the window faces, and through the glass.
+    const win = [WN[0] * 1.36, y + 46.75 + WN[1] * 1.36, WN[2] * 1.36], near = step(.56, .82, s);
+    const far = 150 * Math.pow(.50, step(.60, .76, s)) * Math.pow(.32, step(.77, .925, s)) * Math.pow(.0055, Math.pow(Math.max(0, (s - .925) / .075), 1.9));
+    p = mix(p, V.add(win, WN, far), near);
+    at = mix(at, [0, y + 37, 0], near); at = mix(at, win, step(.80, .915, s));
+    const f = s > .915 ? WN.map(x => -x) : look(p, at);
+    return { p, f, y, alt: Math.max(0, y) / 1000, parts: [step(.655, .745, s) * .999 + (s > .75 ? 1 : 0), Math.max(0, (s - .765) / .085), Math.max(0, (s - .845) / .085), 0], cap: [0, 0, 0] };
+  };
+  const descent = s => {
+    const y = s < .15 ? 0 : 26 * (Math.exp((s - .15) * 14) - 1), ride = step(.16, .40, s), cap = [FIELD[0], y, FIELD[2]];
+    const p = mix([34, 3.2, -172], V.add(cap, [34, 20, -60]), ride); p[1] = Math.max(3.2, p[1]);
+    const f = look(p, mix([-14, 24, 0], V.add(cap, [0, 17, 0]), step(.12, .24, s)));
+    return { p, f, y, alt: y / 1000, parts: [1, 1, 1, 1], cap };
   };
   const mat = (f, off = [0, 0], ptr = [0, 0]) => camera(f, off, ptr);
   const mul = (A, B) => { const o = []; for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) o.push(A[r] * B[c * 3] + A[3 + r] * B[c * 3 + 1] + A[6 + r] * B[c * 3 + 2]); return o; };
@@ -180,14 +194,14 @@ export function createUniverse(canvas, { still = false } = {}) {
   const tr = m => [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]];
   const DAWN = .105, sunAt = phi => V.norm([-.76 * Math.cos(phi), Math.sin(phi) * .95, .62]);
   const drawLaunch = (T, s, ptr, expo, alpha = 1, phi = DAWN) => {
-    const a = ascent(s), portrait = innerWidth < innerHeight, end = ascent(1);
-    const C = camera(a.f, [portrait ? -2.1 * (1 - step(.3, .6, s)) : .10 * (1 - step(.3, .6, s)) - .42 * step(.28, .44, s) * (1 - step(.5, .7, s)), portrait ? -.02 : -.02], [ptr[0] * .5, ptr[1] * .5]);
+    const home = phi > 1, a = home ? descent(s) : ascent(s), portrait = innerWidth < innerHeight, end = ascent(1), k = 1 - step(.7, .9, s);
+    const C = camera(a.f, [portrait ? -2.1 * (1 - step(.3, .6, s)) : home ? .10 * (1 - step(.12, .3, s)) : .10 * (1 - step(.3, .6, s)) - .42 * step(.28, .44, s) * (1 - step(.5, .7, s)), (portrait ? .28 * (1 - k) : 0) - .02 * k], [ptr[0] * .5 * k, ptr[1] * .5 * k]);
     draw(launch, T, C, expo, alpha);
     // Turn the sky so that the last frame of the climb and the first of the wormhole show the same stars.
     gl.uniformMatrix3fv(launch.u.M, false, mul(turn(phi > 3 ? (phi - 3) * .55 : 0), mul(mat([0, 0, -1]), tr(mat(end.f, [0, -.02])))));
     const local = [a.p[0], a.p[1], a.p[2]];
-    gl.uniform3fv(launch.u.P, local); gl.uniform1f(launch.u.RY, a.y);
-    gl.uniform1f(launch.u.S, s); gl.uniform1f(launch.u.IGN, step(.10, .15, s) * (.94 + .06 * Math.sin(T * 47)));
+    gl.uniform3fv(launch.u.P, local); gl.uniform1f(launch.u.RY, a.y); gl.uniform4fv(launch.u.PT, a.parts); gl.uniform3fv(launch.u.CP, a.cap); gl.uniform3f(launch.u.PR, a.p[0], a.p[1] - a.y, a.p[2]);
+    gl.uniform1f(launch.u.S, s); gl.uniform1f(launch.u.IGN, (home ? 0 : 1) * step(.10, .15, s) * (1 - step(.745, .765, s)) * (.94 + .06 * Math.sin(T * 47)));
     gl.uniform3fv(launch.u.SUNL, sunAt(phi)); gl.uniform1i(launch.u.DAY, 2); tri();
   };
 
@@ -201,15 +215,17 @@ export function createUniverse(canvas, { still = false } = {}) {
       const A = SHOTS[a], B = SHOTS[b], k = ease(t);
       if (A.kind === 'launch') {
         if (B.kind === 'launch') return drawLaunch(T, mix(A.s, B.s, t), ptr, expo, 1, mix(A.phi ?? DAWN, B.phi ?? DAWN, t) + (b === 'dusk' ? api.extra : 0));
-        drawHole(T, B.l, B.off, ptr, expo);
-        if (t < .7) drawLaunch(T, 1, ptr, expo, 1 - ease(t / .7));
+        port = .62 * ease(Math.max(0, (t - .04) / .96)) + 1e-3;       // inside: the far window comes closer
+        drawHole(T, B.l, B.off, ptr, expo); port = 9;
+        if (t < .12) drawLaunch(T, 1, ptr, expo, 1 - t / .12);
         return;
       }
-      if (A.kind === 'hole' && B.kind === 'hole') return drawHole(T, A.l > 0 && B.l > 0 ? A.l * Math.pow(B.l / A.l, k) : mix(A.l, B.l, k), mix(A.off, B.off, k), ptr, expo);
+      if (a === 'speck') port = .62 * Math.pow(9, t / .55);
+      if (A.kind === 'hole' && B.kind === 'hole') { drawHole(T, A.l > 0 && B.l > 0 ? A.l * Math.pow(B.l / A.l, k) : mix(A.l, B.l, k), mix(A.off, B.off, k), ptr, expo); port = 9; return; }
       if (B.kind === 'launch') {                     // dive at the night side, come out above the evening
         const dir = V.norm(V.sub(A.p, [0, 0, 400])), near = 11.05;
-        if (t < .72) drawWorld(T, { ...A, p: mix(A.p, V.add([0, 0, 400], dir, near), 1 - Math.pow(1 - Math.min(1, t / .72), 2)) }, ptr, expo);
-        if (t > .34) drawLaunch(T, B.s + (1 - t) * .12, ptr, expo, ease(Math.min(1, (t - .34) / .38)), B.phi);
+        if (t < .5) drawWorld(T, { ...A, p: mix(A.p, V.add([0, 0, 400], dir, near), 1 - Math.pow(1 - Math.min(1, t / .5), 2)) }, ptr, expo);
+        if (t > .38) drawLaunch(T, B.s + (1 - t) * .16, ptr, expo, ease(Math.min(1, (t - .38) / .08)), B.phi);
         return;
       }
       if (A.kind !== B.kind) {                       // both show the same far sky, so the cut is invisible
@@ -230,7 +246,11 @@ export function createUniverse(canvas, { still = false } = {}) {
       drawWorld(T, s, ptr, expo);
     },
     // Height of the rocket in kilometres, for the read-out.
-    altitude: (a, b, t) => SHOTS[a].kind === 'launch' ? ascent(SHOTS[b].kind === 'launch' ? mix(SHOTS[a].s, SHOTS[b].s, t) : 1).alt : null,
+    altitude: (a, b, t) => {
+      const A = SHOTS[a], B = SHOTS[b]; if (A.kind !== 'launch') return null;
+      const s = B.kind === 'launch' ? mix(A.s, B.s, t) : 1, km = (A.phi ? descent(s) : ascent(s)).alt;
+      return { km: B.kind === 'launch' ? km : null, note: A.phi ? '' : s > .985 ? '' : s > .85 ? 'nose cone open' : s > .77 ? 'first stage away' : s > .66 ? 'boosters away' : '' };
+    },
     // The opening: fall from orbit towards Chandigarh. k runs 0..1.
     opening(T, k) {
       gl.viewport(0, 0, W, H);
@@ -254,7 +274,7 @@ export function createUniverse(canvas, { still = false } = {}) {
         worst = Math.max(worst, best);
       }
       refine = hold;
-      if (!still && worst > 16) scale = Math.max(.6, scale * Math.sqrt(15 / worst));
+      if (!still && worst > 19) scale = Math.max(.6, scale * Math.sqrt(16 / worst));
       size(); return { worst, scale };
     },
     // Only ever steps down, and only when frames are really late, so the picture never pumps.
