@@ -1,5 +1,5 @@
-import { createUniverse } from './universe.js?v=4';
-import { lifiBench } from './lime.js?v=4';
+import { createUniverse } from './universe.js?v=5';
+import { lifiBench } from './lime.js?v=5';
 
 const $ = s => document.querySelector(s), root = document.documentElement;
 root.classList.add('js');
@@ -170,7 +170,7 @@ function frame(now) {
   const at = sky?.altitude(a.shot, b.shot, t), km = at?.km;
   alt.textContent = km == null || opening ? '' : km < 1 ? `${Math.round(km * 1000)} m` : `${km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString('en-IN')} km`;
   if (alt.textContent && at.note) alt.textContent += `, ${at.note}`;
-  alt.style.opacity = km > .005 ? 1 : 0;
+  alt.style.opacity = km > .005 && b.shot !== 'dusk' ? 1 : 0;
 
   const last_ = marks[marks.length - 1], home = clamp((last_.y - y) / innerHeight / .9, 0, 1.6), h = Math.min(clamp(y / innerHeight, 0, 1.6), home);
   scene.style.transform = `translateY(${h * h * 70}vh) scale(${1 + h * .12})`;
