@@ -29,19 +29,19 @@ export function lifiBench() {
     const adc = bits.flatMap(b => Array.from({ length: OVER }, () => Math.min(1023, Math.max(0, Math.round(b * LASER + level + gauss() * noise)))));
     let sum = 0; for (let i = 0; i < 100; i++) sum += level + gauss() * noise;
     const own = sum / 100 + MARGIN, fixed = LEVEL[0] + MARGIN;
-    document.querySelector('#outA').textContent = decode(adc, own) || '(nothing)';
-    document.querySelector('#outF').textContent = decode(adc, fixed) || '(nothing)';
+    document.querySelector('#outA').textContent = decode(adc, own) || '(no message)';
+    document.querySelector('#outF').textContent = decode(adc, fixed) || '(no message)';
 
-    const W = cv.width, H = cv.height, Y = v => H - 14 - v / 800 * (H - 30);
-    g.clearRect(0, 0, W, H); g.lineJoin = 'round'; g.font = '400 21px Hanken, sans-serif';
+    const W = cv.width, H = cv.height, Y = v => H - 40 - v / 800 * (H - 50);
+    g.clearRect(0, 0, W, H); g.lineJoin = 'round'; const fs = Math.round(Math.min(44, Math.max(21, 13 * W / (cv.clientWidth || W)))); g.font = `400 ${fs}px Hanken, sans-serif`;
     g.beginPath(); adc.forEach((v, i) => g.lineTo(i / (adc.length - 1) * W, Y(v)));
     g.strokeStyle = 'rgba(243,236,224,.92)'; g.lineWidth = 2; g.stroke();
-    const line = (v, col, label, dash) => {
+    const line = (v, col, label, dash, up) => {
       g.setLineDash(dash); g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(W, Y(v)); g.stroke(); g.setLineDash([]);
-      const w = g.measureText(label).width; g.fillStyle = 'rgba(5,6,13,.85)'; g.fillRect(W - w - 16, Y(v) - 32, w + 16, 27); g.fillStyle = col; g.fillText(label, W - w - 8, Y(v) - 11);
+      const w = g.measureText(label).width; g.fillStyle = 'rgba(5,6,13,.85)'; g.fillRect(W - w - 16, Y(v) + (up ? -fs * 1.5 : 5), w + 16, fs * 1.3); g.fillStyle = col; g.fillText(label, W - w - 8, Y(v) + (up ? -fs * .5 : fs + 3));
     };
-    line(own, '#ff7a6e', `its own line, ${Math.round(own)}`, []);
-    if (Math.abs(own - fixed) > 12) line(fixed, '#a5dcef', `fixed line, ${fixed}`, [10, 8]);
+    line(own, '#ff7a6e', 'LIME threshold', [], true);
+    if (Math.abs(own - fixed) > 12) line(fixed, '#a5dcef', 'Fixed threshold', [10, 8], false);
   };
   msg.oninput = lux.oninput = run; document.fonts?.ready.then(run); run();
 }

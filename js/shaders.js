@@ -118,7 +118,7 @@ void main(){
  o=vec4(film(c),1.);
 }`;
 
-// Everything on the far side: a star with its red line, a planet-forming disc, a pulsar, a galaxy, and home.
+// Everything on the far side: a star and a small world, a planet-forming disc, a pulsar, a galaxy, and home.
 export const WORLD = COMMON + `
 uniform vec3 P;uniform vec4 W;uniform vec2 W2;uniform vec3 SUN;uniform float SPIN;
 uniform sampler2D DAY,NGT,LGT;uniform float LODK;
@@ -156,16 +156,11 @@ void main(){
    float x=max(b-R0,0.),an=fbm(ax*3.6+vec3(0,0,T*.03),4),rayz=pow(fbm(ax*9.+T*.01,3),2.);
    add+=W.x*(vec3(1.,.48,.20)*exp(-x*1.15)*(t.x>0.?.0:.75)+vec3(1.,.55,.32)*(.55+1.6*rayz)*exp(-x*(.20+.42*an))*(t.x>0.?0.:.42));
   }
-  // the red line: an arc from the pole of the star to a small world
-  vec3 a0=S0+vec3(0,R0,0),b0=S0+vec3(-7,13.5,-5);vec3 last=a0;float best=1e3,bk=0.;
-  for(int i=1;i<=14;i++){float k=float(i)/14.;vec3 g=mix(mix(a0,b0,k),mix(b0,Q0,k),k);vec3 z=seg(P,d,last,g);
-   if(z.x/(1.+.0*z.z)<best&&(t.x<0.||z.z<t.x)){best=z.x;bk=(float(i)-1.+z.y)/14.;}last=g;}
-  float wd=mix(.10,.26,bk),fl=.55+.75*vn(vec3(bk*34.-T*1.3,2.,T*.2));
-  add+=W.x*vec3(1.,.10,.13)*(exp(-best*best/(wd*wd))*1.35*fl+.05*fl/(best*best*2.4+.12));
+  // a small world beside it
   vec2 z=hit(P,d,Q0,1.15);
   if(z.x>0.){vec3 n=(P+d*z.x-Q0)/1.15;float li=max(dot(n,normalize(S0-Q0)),0.);
    float cl=fbm(vec3(n.x*2.,n.y*9.,n.z*2.)+fbm(n*4.,3)*1.7,4);
-   c=mix(c,vec3(1.,.80,.55)*li*(.35+.8*cl)+vec3(.9,.12,.12)*pow(max(n.y,0.),3.)*.45,W.x);add*=.12;}
+   c=mix(c,vec3(1.,.80,.55)*li*(.35+.8*cl)+vec3(.02,.025,.04),W.x);add*=.12;}
  }
  // ---- planet-forming disc, the way a submillimetre telescope sees one
  if(W.y>.001){
@@ -236,9 +231,6 @@ void main(){
    k+=vec3(1.,.62,.28)*pow(max(nc.r-.09,0.)*1.2,1.4)*3.2*smoothstep(.12,-.14,mu)*(1.-cl*.5);
    float fr=pow(1.-max(dot(n,-d),0.),2.6);
    k+=vec3(.22,.50,1.)*fr*(.10+1.3*smoothstep(-.25,.4,mu))+vec3(1.,.35,.12)*fr*.5*exp(-pow((mu+.02)/.11,2.));
-   float la=30.708*.0174533,lo=76.80*.0174533;vec3 pin=vec3(cos(la)*sin(lo),sin(la),cos(la)*cos(lo));
-   float a=acos(clamp(dot(g,pin),-1.,1.)),pu=fract(T*.35);
-   float pin1=W2.y*(exp(-a*a*9000.)+exp(-pow((a-pu*.11)/.0045,2.))*(1.-pu));k=mix(k,vec3(1.6,.10,.08),clamp(pin1,0.,1.));
    c=mix(c,k,W2.x);add*=1.-W2.x;
   }else if(tc>0.){float x=b-R0;vec3 n=normalize(P+d*tc-E0);float mu=dot(n,SUN);
    add+=W2.x*vec3(.25,.52,1.)*exp(-x*4.6)*(.06+.95*smoothstep(-.35,.4,mu));}

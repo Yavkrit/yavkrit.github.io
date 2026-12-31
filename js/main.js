@@ -1,5 +1,5 @@
-import { createUniverse } from './universe.js?v=5';
-import { lifiBench } from './lime.js?v=5';
+import { createUniverse } from './universe.js?v=7';
+import { lifiBench } from './lime.js?v=7';
 
 const $ = s => document.querySelector(s), root = document.documentElement;
 root.classList.add('js');
@@ -30,7 +30,7 @@ let days = 0, daysNow = 0;                     // scrolling past the end turns t
 const atEnd = () => scrollY > root.scrollHeight - innerHeight - 4;
 const setPlay = on => {
   playing = on; filmY = scrollY;
-  play.setAttribute('aria-pressed', on); play.lastElementChild.textContent = on ? 'Pause' : 'Play the film';
+  play.setAttribute('aria-pressed', on); play.lastElementChild.textContent = on ? 'Pause' : 'Auto-scroll';
   root.style.scrollBehavior = 'auto';
 };
 play.onclick = () => { if (!playing && atEnd()) { days = 0; scrollTo(0, 0); } setPlay(!playing); };
@@ -54,7 +54,8 @@ addEventListener('keydown', e => {
 const visit = (hash, behavior) => {
   const t = hash.length > 1 && document.getElementById(hash.slice(1)); if (!t) return false;
   measure();
-  const y = t.offsetHeight > innerHeight * 1.5 ? t.offsetTop + innerHeight * .1 : marks.find(m => m.s === t).y;
+  const col = t.querySelector('.col'), tall = col && col.offsetHeight > innerHeight * .78;      // start tall sections at their heading
+  const y = tall ? t.offsetTop + col.offsetTop - Math.max(104, innerHeight * .13) : marks.find(m => m.s === t).y;
   scrollTo({ top: t.id === 'top' ? 0 : y, behavior });
   return true;
 };
@@ -64,41 +65,9 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click
 }));
 addEventListener('load', () => visit(location.hash, 'auto'));
 
-// ---- sound: two slow drones, wind, and a tick each time the pulsar's beam comes round
-const sound = $('#sound');
-let audio = null;
-sound.onclick = async () => {
-  if (!audio) {
-    const c = new AudioContext(), out = c.createGain(); out.gain.value = 0; out.connect(c.destination);
-    const low = c.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 240; low.connect(out);
-    for (const [f, g] of [[41.2, .30], [61.9, .18], [82.7, .10], [123.6, .05]]) {
-      const o = c.createOscillator(), v = c.createGain(), l = c.createOscillator(), lg = c.createGain();
-      o.type = 'sawtooth'; o.frequency.value = f; v.gain.value = g; l.frequency.value = .03 + f / 2400; lg.gain.value = g * .5;
-      l.connect(lg).connect(v.gain); o.connect(v).connect(low); o.start(); l.start();
-    }
-    const n = c.createBuffer(1, c.sampleRate * 4, c.sampleRate), d = n.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const src = c.createBufferSource(), bp = c.createBiquadFilter(), ng = c.createGain();
-    src.buffer = n; src.loop = true; bp.type = 'bandpass'; bp.frequency.value = 300; bp.Q.value = .6; ng.gain.value = .02;
-    src.connect(bp).connect(ng).connect(out); src.start();
-    audio = { c, out, low, bp, ng, on: false };
-  }
-  audio.on = !audio.on; await audio.c.resume();
-  audio.out.gain.setTargetAtTime(audio.on ? .55 : 0, audio.c.currentTime, .6);
-  sound.setAttribute('aria-pressed', audio.on); sound.firstElementChild.textContent = audio.on ? 'Sound on' : 'Sound off';
-};
-const tick = () => {
-  const { c, out } = audio, o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
-  o.frequency.setValueAtTime(950, t); o.frequency.exponentialRampToValueAtTime(120, t + .06);
-  g.gain.setValueAtTime(.22, t); g.gain.exponentialRampToValueAtTime(.0008, t + .09); o.connect(g).connect(out); o.start(t); o.stop(t + .1);
-};
-
-// ---- throat width
-const throat = $('#throat');
-throat.oninput = () => { if (sky) sky.throat = +throat.value; };
 lifiBench();
 
-// ---- the visitor's black hole: click empty sky to place it, drag to move it
+// ---- the visitor's black hole: the button adds it, a drag moves it
 const drop = $('#drop'), mass = $('#mass'), bh = { x: 0, y: 0, on: false, e: 0, tx: 0, ty: 0 };
 const spot = (x, y) => { bh.tx = (x / innerWidth * 2 - 1) * innerWidth / innerHeight; bh.ty = 1 - y / innerHeight * 2; };
 const setHole = on => {
@@ -110,7 +79,7 @@ drop.onclick = () => { if (!bh.on) spot(innerWidth * (innerWidth > 820 ? .60 : .
 let down = null;
 const empty = t => t === document.body || t === root || t.matches?.('main,section,#sky');
 addEventListener('pointerdown', e => {
-  if (e.button || !empty(e.target)) return;
+  if (e.button || !bh.on || !empty(e.target)) return;
   down = { x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse' };
   if (!down.touch) { e.preventDefault(); spot(e.clientX, e.clientY); setHole(true); }
 });
@@ -119,18 +88,12 @@ addEventListener('pointerup', e => { if (down?.touch && Math.hypot(e.clientX - d
 addEventListener('pointercancel', () => { down = null; });
 if (!sky) drop.hidden = true;
 
-// ---- contact: the message is written here and sent from the visitor's own mail
+// ---- contact
 const MAIL = 'yvashishtha04@gmail.com';
 $('#copy').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(MAIL); b.textContent = 'Copied'; } catch { b.textContent = 'Select it instead'; } setTimeout(() => b.textContent = 'Copy', 1800); };
-$('#write').onsubmit = e => {
-  e.preventDefault();
-  const f = new FormData(e.target), q = encodeURIComponent, su = q(f.get('subject') || `Hello from ${f.get('name')}`), body = q(`${f.get('message')}\n\n${f.get('name')}`);
-  if (e.submitter?.value === 'app') location.href = `mailto:${MAIL}?subject=${su}&body=${body}`;
-  else open(`https://mail.google.com/mail/?view=cm&fs=1&to=${MAIL}&su=${su}&body=${body}`, '_blank', 'noopener');
-};
 const film = $('video');
-new IntersectionObserver(([e]) => e.isIntersecting && !calm ? film.play().catch(() => {}) : film.pause()).observe(film);
-if (calm) film.controls = true;
+new IntersectionObserver(([e]) => { if (!e.isIntersecting) film.pause(); }).observe(film);
+film.addEventListener('play', () => setPlay(false));
 
 // ---- the loop
 const scene = $('.scene'), shade = $('.shade'), ptr = [0, 0], aim = [0, 0];
@@ -139,7 +102,7 @@ const alt = $('#alt'), born = performance.now();
 let drift = 0, opening = !!sky && !calm && scrollY < 30 && location.hash.length < 2;
 if (!opening) root.classList.add('landed');
 if (sky) { const c = sky.calibrate(); console.info(`sky: ${Math.round(innerWidth * c.scale)} x ${Math.round(innerHeight * c.scale)}`); }
-let y = scrollY, last = performance.now(), sum = 0, count = 0, beat = 0;
+let y = scrollY, last = performance.now(), sum = 0, count = 0;
 
 function frame(now) {
   const dt = Math.min(100, now - last); last = now;
@@ -183,16 +146,10 @@ function frame(now) {
   const cur = (t < .5 ? a : b).s, words = !cur.matches('.hero,.shot,.still');
   const hold = clamp(1.9 - Math.abs(y - (t < .5 ? a : b).y) / (cur.offsetHeight / 2 + innerHeight * .1) * 1.4);
   shade.style.opacity = words ? hold : 0;
+  root.classList.toggle('reading', words && hold > .25);
   if (words) shade.dataset.side = cur.classList.contains('right') ? 'right' : cur.classList.contains('mid') ? 'both' : 'left';
   links.forEach(l => l.hash.slice(1) === cur.id ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current'));
 
-  if (audio?.on) {
-    audio.low.frequency.value = 190 + 260 * Math.abs(Math.sin(y / innerHeight * .6)) + Math.min(500, Math.abs(scrollY - y) * .6);
-    audio.ng.gain.value = .02 + Math.min(.12, Math.abs(scrollY - y) / 6000);
-    const turn = Math.floor(now / 1000 * 1.15 / Math.PI);
-    if (turn !== beat && cur.dataset.shot.startsWith('pulsar')) tick();
-    beat = turn;
-  }
   if (sky && dt < 100 && now > 2500) { sum += dt; if (++count === 40) { sky.tune(sum / count); sum = count = 0; } }
   requestAnimationFrame(frame);
 }
