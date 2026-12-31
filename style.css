@@ -138,3 +138,4 @@ input[type=text]{width:100%;font:400 1.1rem/1 var(--mono);color:var(--bone);back
  .who{grid-template-columns:1fr}.who img{width:11rem}
 }
 @media (prefers-reduced-motion:reduce){.js *{transition:none!important}.js .col>*,.js .still figure,.js .shot p{opacity:1;transform:none}}
+[data-shot=land]{margin-top:55vh}
